@@ -22,8 +22,8 @@ PI=0x00141fbd
     ./_patch/install_asia_position.py 0x001d797c $YAW -18 -25 &&
     echo -e '\e[36m./_patch/disable_long_fall.py\e[0m' &&
     ./_patch/disable_long_fall.py
-    echo -e '\e[36m./_patch/install_level_gate.py 0x1d7b40 0x0 0x1\e[0m' &&
-    ./_patch/install_level_gate.py 0x1d7b40 0x0 0x1
+    echo -e '\e[36m./_patch/install_level_gate.py 0x1d7b40 0 0x1\e[0m' &&
+    ./_patch/install_level_gate.py 0x1d7b40 0 0x1
 ) || (
   echo -e "\e[31mFAILED!\e[0m"
   exit 1
