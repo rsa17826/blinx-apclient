@@ -1,0 +1,7 @@
+
+while :;do
+./lib/gdb_rsp.py read32 50246c>>s
+(cat s|uniq)>d
+mv d s
+sleep 3
+done
