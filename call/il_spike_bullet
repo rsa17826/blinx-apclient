@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+./call/settime.py --replace ff 4 pause 1 rec 1 rew 4 && ./call/settrash.py 54 && ./lib/gdb_rsp.py write 0xf0a9470c 09

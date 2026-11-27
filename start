@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+PIDFILE="/tmp/virtual_xbox_controller.pid"
+if test -f "$PIDFILE" && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+  echo "Virtual Xbox controller is already running."
+else
+  echo "Starting virtual Xbox controller..."
+  setsid python setup-plug_controller.py >/dev/null 2>&1 &
+  disown
+fi
+
+PITCH=0x00141fb5
+YAW=0x00141fb9
+python start-mouse_hook_fast.py $PITCH $YAW
