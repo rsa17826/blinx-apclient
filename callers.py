@@ -24,6 +24,16 @@ from gdb_rsp import (
   cmd_continue,
 )
 
+
+def type_byte(sock, addr):
+  """Byte at addr+2 (the object type in this game's records), or None if unreadable."""
+  try:
+    return read_memory(sock, addr + 2, 1)[0]
+
+  except RuntimeError:
+    return None
+
+
 entry = int(sys.argv[1], 16)
 hits = int(sys.argv[2])
 
@@ -43,12 +53,22 @@ try:
     regs = parse_registers(read_all_registers(sock))
     ret = int.from_bytes(read_memory(sock, regs["esp"], 4), "little")
     arg1 = int.from_bytes(read_memory(sock, regs["esp"] + 4, 4), "little")
-    print(f"{i}: ret=0x{ret:08x} arg1=0x{arg1:08x} eax=0x{regs['eax']:08x}", flush=True)
+    parts = []
+    for name in ("ecx", "edx", "ebx", "esi", "edi", "ebp"):
+      value = regs[name]
+      t = type_byte(sock, value)
+      parts.append(f"{name}=0x{value:08x}" + (f"(+2=0x{t:02x})" if t is not None else ""))
+
+    print(f"{i}: ret=0x{ret:08x} arg1=0x{arg1:08x} eax=0x{regs['eax']:08x} " + " ".join(parts), flush=True)
+
+
 except KeyboardInterrupt:
   print("\nInterrupted.")
   if running:
     sock.sendall(b"\x03")
     wait_for_stop(sock)
+
+
 finally:
   send_packet(sock, f"z0,{entry:x},1".encode())
   recv_ack_or_packet(sock)

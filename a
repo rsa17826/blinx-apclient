@@ -1,7 +1,5 @@
-
-while :;do
-./lib/gdb_rsp.py read32 50246c>>s
-(cat s|uniq)>d
-mv d s
-sleep 3
-done
+./OLD/ptr_scan.py snap n1.bin --ram-mb 128
+./OLD/ptr_scan.py snap n2.bin --ram-mb 128
+./OLD/ptr_scan.py snap before.bin --ram-mb 128
+./OLD/ptr_scan.py snap after.bin --ram-mb 128
+./OLD/ptr_scan.py diff before.bin after.bin --noise-a n1.bin --noise-b n2.bin --small 0x1000 --byte 0x71-0x74 --max 0x1000000
