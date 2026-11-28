@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+./ap_client.py --server "${1:-"ap.localhost"}" --game blinx --mask-addr 0x1d7e78 --collect-addr 0x1d7b80 --location-format "level:%s-%s" --name "$2"

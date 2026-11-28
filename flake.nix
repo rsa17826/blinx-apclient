@@ -26,6 +26,7 @@
             numpy
             # capstone
             keystone-engine
+            websockets
             evdev
             # pyyaml
             # pyelftools
