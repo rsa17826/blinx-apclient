@@ -21,9 +21,9 @@ LoadLevel-entry gate; do not install both).
 import sys, os
 
 sys.path.insert(0, ".")
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../lib")))
-from fastmem import FastMemWriter  # noqa: E402
-from keystone import Ks, KS_ARCH_X86, KS_MODE_32  # noqa: E402
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../lib")))
+from fastmem import FastMemWriter # noqa: E402
+from keystone import Ks, KS_ARCH_X86, KS_MODE_32 # noqa: E402
 
 HOOK_ADDR = 0x0001A32D
 HOOK_LEN = 5
@@ -33,7 +33,7 @@ CONTINUE_EXPECTED = bytes.fromhex("83c410a3e89c5000")
 EPILOGUE_ADDR = 0x0001A34E
 EPILOGUE_EXPECTED = bytes.fromhex("5e5d5b83c40c")
 SELECTED_ADDR = 0x009E70F0
-GATE_LIMIT = 0x24
+GATE_LIMIT = 0x25
 CAVE_SIZE = 64
 MASK_SIZE = 8
 
