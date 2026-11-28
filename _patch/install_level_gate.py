@@ -5,14 +5,19 @@ Hook: the first two instructions of LoadLevel (0xbd010):
     mov eax,[esp+4] ; lea ecx,[eax-0x18]
 
 The cave tests bit <raw id> of a 64-bit mask for ids below 0x24 (so the boss-rush
-ids 24..27 have their own bits, separate from the x-4 stages they load). If the
-bit is clear, the argument is replaced by <fallback_id> before the original code
-continues. Ids >= 0x24 are never gated.
+ids 24..27 have their own bits, separate from the x-4 stages they load). Ids >= 0x24
+are never gated.
+
+What happens to a locked id depends on <locked_action>:
+    <level id>  the argument is replaced by that id and loading continues
+    menu        EXPERIMENTAL: write the same three globals the game's own
+                exit-to-menu code writes ([0x509768]=0x1e, [0x509d38]=-1,
+                [0x509728]=9) and return from LoadLevel without loading.
 
 Usage:
-    python3 install_level_gate.py <hex_cave_addr> <fallback_id> <hex_initial_mask>
+    python3 install_level_gate.py <hex_cave_addr> <locked_action> <hex_initial_mask>
 
-The cave must be 64 zero bytes. Layout: +0 the mask (8 bytes, little endian, bit i =
+The cave must be 96 zero bytes. Layout: +0 the mask (8 bytes, little endian, bit i =
 raw id i unlocked), +8 the code. The AP client unlocks a level by setting its
 bit at <cave>. Load a savestate with original bytes first.
 """
@@ -29,8 +34,11 @@ HOOK_LEN = 7
 RETURN_ADDR = 0x000BD017
 ORIGINAL = bytes.fromhex("8b4424048d48e8")
 GATE_LIMIT = 0x24
-CAVE_SIZE = 64
+CAVE_SIZE = 96
 MASK_SIZE = 8
+
+# Copied from the game's exit-to-menu code at 0xa752d..0xa7541
+MENU_STORES = [(0x509768, 0x1E), (0x509D38, 0xFFFFFFFF), (0x509728, 9)]
 
 
 def asm(ks, code, address):
@@ -44,13 +52,20 @@ def main():
     sys.exit(1)
 
   cave = int(sys.argv[1], 16)
-  fallback = int(sys.argv[2], 0)
+  action = sys.argv[2]
   mask = int(sys.argv[3], 16)
   if not 0 <= mask < 1 << 64:
     raise RuntimeError("initial mask must fit in 64 bits")
 
-  if not 0 <= fallback < 0x100:
-    raise RuntimeError("fallback_id must be a small level id")
+  if action == "menu":
+    stores = "\n".join(f"        mov dword ptr [0x{addr:x}], 0x{value:x}" for addr, value in MENU_STORES)
+    locked_lines = f"{stores}\n        ret"
+  else:
+    fallback = int(action, 0)
+    if not 0 <= fallback < 0x100:
+      raise RuntimeError("a numeric locked_action must be a small level id")
+
+    locked_lines = f"        mov eax, {fallback}\n        mov dword ptr [esp + 4], eax"
 
   mask_addr = cave
   code_addr = cave + MASK_SIZE
@@ -65,8 +80,8 @@ def main():
         mov ecx, eax
         bt dword ptr [0x{mask_addr:x}], ecx
         jc allow
-        mov eax, {fallback}
-        mov dword ptr [esp + 4], eax
+
+{locked_lines}
     allow:
         lea ecx, [eax - 0x18]
         jmp 0x{RETURN_ADDR:x}
@@ -99,7 +114,7 @@ def main():
   finally:
     mem.close()
 
-  print(f"Level gate installed. Mask at 0x{mask_addr:x} (bit i = raw id i unlocked), fallback id {fallback}.")
+  print(f"Level gate installed. Mask at 0x{mask_addr:x} (bit i = raw id i unlocked), locked action: {action}.")
 
 
 if __name__ == "__main__":

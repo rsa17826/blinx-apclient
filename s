@@ -44,3 +44,9 @@
 28: ret=0x000a5a2d arg1=0x0000001a eax=0x00000001
 
 29: ret=0x000a5a2d arg1=0x00000027 eax=0x00000001
+
+
+./lib/gdb_rsp.py write 1d7b40 0000000000000000
+./lib/gdb_rsp.py write 1d7b40 ffffffff0f000000
+
+0xf0ae1acf
