@@ -36,7 +36,7 @@ import websockets
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
-from fastmem import FastMemWriter # noqa: E402
+from fastmem import FastMemWriter  # noqa: E402
 
 COLORS = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36}
 
@@ -44,7 +44,7 @@ COLORS = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan
 WORLD_BASE = {1: 0, 2: 4, 3: 8, 4: 16, 5: 12, 6: 20, 7: 28, 8: 32}
 LEVEL_IDS = {f"{w}-{s}": base + s - 1 for w, base in WORLD_BASE.items() for s in range(1, 5)}
 LEVEL_LABELS = {level_id: label for label, level_id in LEVEL_IDS.items()}
-LEVEL_ITEM_RE = re.compile(r"(?<!\d)([1-8])-([1-4])(?!\d)")
+LEVEL_ITEM_RE = re.compile(r"level:([1-8])-([1-4])")
 LEVEL_COUNT = 36
 COLLECT_ARRAY_BYTES = 24
 
@@ -109,10 +109,10 @@ class ArchipelagoClient:
     self.slot_info = {}
     self.players = []
     self.slot_data = {}
-    self.item_id_to_name = {} # game -> {id: name}
-    self.location_id_to_name = {} # game -> {id: name}
-    self.location_name_to_id = {} # game -> {name: id}
-    self.received_items = {} # index -> (item name, NetworkItem)
+    self.item_id_to_name = {}  # game -> {id: name}
+    self.location_id_to_name = {}  # game -> {id: name}
+    self.location_name_to_id = {}  # game -> {name: id}
+    self.received_items = {}  # index -> (item name, NetworkItem)
     self.scouted_items = {}
     self.hints = []
     self.last_death_link_time = None
@@ -120,8 +120,8 @@ class ArchipelagoClient:
     self.on_connected = []
     self.on_received_items = []
     self.on_room_update = []
-    self.on_new_item = [] # called with (index, name, item) once per newly received item
-    self.on_death_link = [] # called with (source, cause)
+    self.on_new_item = []  # called with (index, name, item) once per newly received item
+    self.on_death_link = []  # called with (source, cause)
 
   def url(self, scheme):
     return f"{scheme}://{self.host}{f':{self.port}' if self.port else ''}"
@@ -256,7 +256,7 @@ class ArchipelagoClient:
     for callback in self.on_connected:
       callback()
 
-    await self.send_status_update(10) # CLIENT_READY
+    await self.send_status_update(10)  # CLIENT_READY
     await self.request_hints()
 
   async def on_connection_refused(self, packet):
@@ -444,6 +444,9 @@ class BlinxGlue:
     client.on_death_link.append(self.death_link)
 
   def new_item(self, index, name, item):
+    if name == "filler:nothing":
+      return
+
     if not LEVEL_ITEM_RE.search(name):
       ap_warn(f"no game effect implemented for item {name!r}")
 
@@ -504,7 +507,7 @@ class BlinxGlue:
 
     client = self.client
     if client.is_authenticated and not self.sent_playing:
-      await client.send_status_update(20) # CLIENT_PLAYING
+      await client.send_status_update(20)  # CLIENT_PLAYING
       self.sent_playing = True
 
     if not client.is_authenticated:
@@ -538,7 +541,9 @@ class BlinxGlue:
         continue
 
       label = LEVEL_LABELS.get(bit // 4)
-      name = self.location_format.format(level=label, n=bit % 4 + 1)
+      n = bit % 4
+      name = f"{label} - cat:{(['gold', 'silver', 'red', 'blue'][n])}"
+      print(name, bit, label)
       location_id = game_locations.get(name)
       if location_id is None:
         if bit not in self.warned_bits:
