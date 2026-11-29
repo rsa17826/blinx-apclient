@@ -161,9 +161,10 @@ def main():
     ly = -fwd * 32767
 
     # Normalize diagonal movement vector
-    # if lx != 0 and ly != 0:
-    #   lx = int(lx * 0.7071)
-    #   ly = int(ly * 0.7071)
+    # TODO if clientConnected and not fdm:
+    #   if lx != 0 and ly != 0:
+    #     lx = int(lx * 0.7071)
+    #     ly = int(ly * 0.7071)
 
     gamepad.write(km.EV_ABS, km.ABS_X, lx)
     gamepad.write(km.EV_ABS, km.ABS_Y, ly)
@@ -252,31 +253,7 @@ def main():
 
           # LButton -> Controller X
           elif code == km.BTN_LEFT:
-            # if pressed:
-            #   btn_left_press_time = time.time()
-            #   gamepad.write(km.EV_KEY, km.BTN_NORTH, 1)
-            #   gamepad.syn()
-            # else:
-            #   elapsed = time.time() - btn_left_press_time
-            #   min_duration = 0.1 # 100ms
-
-            #   if elapsed < min_duration:
-            #     # If released too fast, delay the release in a background thread to fulfill the 100ms minimum
-            #     remaining = min_duration - elapsed
-
-            #     def delayed_release():
-            #       time.sleep(remaining)
-            #       gamepad.write(km.EV_KEY, km.BTN_NORTH, 0)
-            #       gamepad.syn()
-
-            #     threading.Thread(target=delayed_release, daemon=True).start()
-            #   else:
-            #     # If held longer than 100ms, release immediately when the physical button goes up
-            #     gamepad.write(km.EV_KEY, km.BTN_NORTH, 0)
-            #     gamepad.syn()
-
-            gamepad.write(km.EV_ABS, km.ABS_RZ, 255 if pressed else 0)
-            # gamepad.write(km.EV_KEY, km.BTN_NORTH, 1 if pressed else 0)
+            gamepad.write(km.EV_KEY, km.BTN_NORTH, 1 if pressed else 0)
             gamepad.syn()
             block = True
 
@@ -287,7 +264,7 @@ def main():
             block = True
 
           # RButton -> Controller B
-          elif code == km.BTN_RIGHT:
+          elif code == km.BTN_RIGHT or code == km.KEY_ESC:
             gamepad.write(km.EV_KEY, km.BTN_EAST, 1 if pressed else 0)
             gamepad.syn()
             block = True
