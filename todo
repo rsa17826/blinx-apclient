@@ -7,3 +7,16 @@ when creating new save loads level from
   code @ EIP-32: 930a00a120699e0085c0c705089e380000000000750ac705e89c500000000000c390909090909090909090a1e89c500083c0e883ec4083f803c7054497500000
   [ecx=0x0038eba0]: 0000a043000070430110804b0000803f0000000000000000011080cb00000000
   [esi=0x00a12829]: 07d0ee0eccff40edf0fecaee03de0e3fdd0006171e121e12fcf021123ddbff9b
+
+hook on beat level
+send check on item bought
+lock shops that shouldn't be accessible
+lock time moves
+
+set level unlocks to all unlocked when creating new save
+skip tut popups when creating new save
+reset 0xf0a9470d to 3+count upg:retryHolder
+reset 0xf0a94712 to 3+count upg:timeHolder
+ui for swapping sweepers between all received ones writes to 0xf0a9474c
+
+set upg:moreTrash
