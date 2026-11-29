@@ -541,8 +541,7 @@ class BlinxGlue:
         continue
 
       label = LEVEL_LABELS.get(bit // 4)
-      n = bit % 4
-      name = f"{label} - cat:{(['gold', 'silver', 'red', 'blue'][n])}"
+      name = f"{label} - cat:{(['gold', 'silver', 'red', 'blue'][bit % 4])}"
       print(name, bit, label)
       location_id = game_locations.get(name)
       if location_id is None:
