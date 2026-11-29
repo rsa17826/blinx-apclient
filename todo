@@ -1,6 +1,7 @@
 get level unlocked count
 
 when creating new save loads level from
+./lib/gdb_rsp.py watch 0x509ce8 4 20 2
 === NEW EIP 0x00017f05 (hit 2) ===
   regs: eax=00000000 ecx=0038eba0 edx=3f800000 ebx=00000000 esp=d0040d10 ebp=00000000 esi=00a12829 edi=00000002
   code @ EIP-32: 930a00a120699e0085c0c705089e380000000000750ac705e89c500000000000c390909090909090909090a1e89c500083c0e883ec4083f803c7054497500000
