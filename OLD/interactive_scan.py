@@ -114,7 +114,7 @@ def get_key():
 
 class State:
   def __init__(self):
-    self.candidates = None # numpy array of addresses, or None
+    self.candidates = None  # numpy array of addresses, or None
     self.last_snapshot_path = None
     self.round_num = 0
     self.scan_base = SCAN_BASE
@@ -241,23 +241,28 @@ def prompt_value(label):
 
 
 def do_filter_value(state: State, comparator: str):
-  """Take a fresh snapshot and narrow candidates to those whose
-  current byte value satisfies the given comparison against a
-  user-typed value. comparator is one of 'eq', 'gt', 'lt'."""
+  """Take a fresh snapshot and narrow candidates based on the given
+  comparator ('eq', 'gt', 'lt', '+', '-')."""
   if state.candidates is None:
     print("No candidates yet - press 'i' first.")
     return
 
-  try:
-    target = prompt_value("Value")
+  # For increased (+) and decreased (-), we compare against old values directly.
+  # For eq/gt/lt, prompt the user for a numeric target value.
+  if comparator in ("+", "-"):
+    target = None
+  else:
+    try:
+      target = prompt_value("Value")
 
-  except ValueError as e:
-    print(f"Invalid value: {e}")
-    return
+    except ValueError as e:
+      print(f"Invalid value: {e}")
+      return
 
-  if not (0 <= target <= 255):
-    print(f"Value {target} is out of byte range (0-255).")
-    return
+    if not (0 <= target <= 255):
+      print(f"Value {target} is out of byte range (0-255).")
+      return
+
 
   round_num = state.round_num + 1
   new_path = f"{SNAP_DIR}/interactive_{round_num}.bin"
@@ -269,15 +274,25 @@ def do_filter_value(state: State, comparator: str):
     print(f"FAILED: {e} - state unchanged, safe to retry.")
     return
 
+  old = np.fromfile(state.last_snapshot_path, dtype=np.uint8)
   new = np.fromfile(new_path, dtype=np.uint8)
-  vals = new[state.candidates]
+  if len(old) != len(new):
+    print(f"FAILED: snapshot sizes differ - state unchanged, safe to retry.")
+    return
+
+  old_vals = old[state.candidates]
+  new_vals = new[state.candidates]
 
   if comparator == "eq":
-    keep_mask = vals == target
+    keep_mask = new_vals == target
   elif comparator == "gt":
-    keep_mask = vals > target
+    keep_mask = new_vals > target
   elif comparator == "lt":
-    keep_mask = vals < target
+    keep_mask = new_vals < target
+  elif comparator == "+":
+    keep_mask = new_vals > old_vals
+  elif comparator == "-":
+    keep_mask = new_vals < old_vals
   else:
     raise ValueError(f"Unknown comparator: {comparator}")
 
@@ -292,8 +307,8 @@ def do_filter_value(state: State, comparator: str):
   if old_path and os.path.exists(old_path):
     os.remove(old_path)
 
-  symbol = {"eq": "==", "gt": ">", "lt": "<"}[comparator]
-  print(f"[value {symbol} {target}] Candidates: {len(state.candidates)}")
+  symbol = {"eq": "==", "gt": ">", "lt": "<", "+": "increased (+)", "-": "decreased (-)"}[comparator]
+  print(f"[value {symbol}{f' {target}' if target is not None else ''}] Candidates: {len(state.candidates)}")
 
 
 def do_show_count(state: State):
@@ -365,6 +380,10 @@ def main():
       do_filter_value(state, "gt")
     elif key == "l":
       do_filter_value(state, "lt")
+    elif key == "+":
+      do_filter_value(state, "+")
+    elif key == "-":
+      do_filter_value(state, "-")
     elif key == "v":
       do_show_values(state)
     elif key == "s":
