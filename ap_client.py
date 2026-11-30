@@ -5,22 +5,24 @@ Needs:  pip install websockets
 
 Usage:
     python3 ap_client.py --server host[:port] --name SLOT --game GAME \\
-        --mask-addr 0x1d7b40 --collect-addr 0x1d7b80 \\
-        --location-format "{level} Collectible {n}" [--password P] [--death-link]
+        --mask-addr 0x1d7b40 --collect-addr 0x1d7b80 --shop-addr 0x1d7c1a \\
+        PITCH_ADDR YAW_ADDR [--password P] [--death-link]
 
 What it does:
   * Connects like apClient.js (wss first, falls back to ws, remembers which worked).
-  * Level items: any received item whose name contains "W-S" (for example "Level 1-1")
-    unlocks that level. The unlock mask written by install_level_select_gate.py is kept
-    in sync with the items received so far (it is rewritten if the game reverts it, for
-    example after loading a savestate).
-  * Location checks: the bit array written by install_collect_tracker.py is polled; each
-    newly set bit (level * 4 + collectible index) becomes a location check, named with
-    --location-format ({level} = "1-1", {n} = 1..4).
+  * Level items ("level:W-S") unlock levels. The unlock mask written by
+    install_level_select_gate.py starts at 0 (nothing unlocked, 1-1 included) when the
+    client attaches to the game, and is then kept in sync with the items received.
+  * Collectibles: the bit array from install_collect_tracker.py becomes
+    "<level> - cat:<colour>" checks.
+  * Levels beaten: a level's fastest time (record array at 0x9e4758) being non-zero sends the
+    unlock location of the NEXT level ("menu - level:<next>"); "menu - level:1-1" is sent on
+    connect because nothing unlocks it.
+  * Shop purchases: events from install_shop_tracker.py become "<n>-shop - upg:..." and
+    "<n>-shop - sweeper:..." checks. The shop number comes from [0x9e70fc] through
+    SHOP_SCREENS below.
   * State (last received item, sent checks, wss preference) is saved to --state-file.
 
-Not wired to the game yet: DeathLink effects, goal completion, boss rush and any item
-that isn't a level item (a warning is printed for those).
 """
 
 import argparse
@@ -48,11 +50,30 @@ LEVEL_ITEM_RE = re.compile(r"level:([1-8])-([1-4])")
 LEVEL_COUNT = 36
 COLLECT_ARRAY_BYTES = 24
 
+# Fastest-time records: one 0x2c-byte record per level id, the first dword is the fastest
+# time (0 = not beaten). Level id 36 is "9-1".
+BEST_TIME_BASE = 0x9E4758
+BEST_TIME_STRIDE = 0x2C
+BEST_TIME_COUNT = 37
+LEVEL_ORDER = [f"{w}-{s}" for w in range(1, 9) for s in range(1, 5)] + ["9-1"]
+BEATEN_IDS = {**LEVEL_IDS, "9-1": 36}
+
+# Shop purchase events (install_shop_tracker.py): 16-bit words, low byte = kind, high byte = arg
+SHOP_RING_WORDS = 16
+SHOP_UPGRADES = {1: "upg:retryHolder", 2: "upg:timeHolder", 3: "upg:moreTrash"}
+SHOP_SWEEPER_KIND = 0x10
+# sweeper variant id (the event's arg) -> sweeper item name
+SWEEPER_TYPES = {1: "t2", 2: "t2", 3: "t2", 4: "t2", 5: "t3", 6: "t3", 8: "flame", 9: "water", 0xA: "sand"}
+# value of ADDR.lastMapScreen -> shop number. Fill in as you learn the values: the client prints
+# the value it saw whenever a purchase happens on a screen that isn't listed here.
+SHOP_SCREENS: dict[int, int] = {}
+
 
 class ADDR:
   retryHolderCount = 0x9E370D
   timeHolderCount = 0x9E3712
   trashMaxHoldCount = 0x9E3710
+  lastMapScreen = 0x009E70FC
 
 
 def paint(text, color):
@@ -433,12 +454,13 @@ class ArchipelagoClient:
 
 
 class BlinxGlue:
-  """Connects the AP client to the game's RAM (unlock mask, collect-tracker array)."""
+  """Connects the AP client to the game's RAM (unlock mask, collect tracker, shop tracker, best times)."""
 
-  def __init__(self, client, mask_addr, collect_addr, poll_seconds):
+  def __init__(self, client, mask_addr, collect_addr, shop_addr, poll_seconds):
     self.client = client
     self.mask_addr = mask_addr
     self.collect_addr = collect_addr
+    self.shop_addr = shop_addr
     self.poll_seconds = poll_seconds
     self.retryHolderCount = 0
     self.timeHolderCount = 0
@@ -446,6 +468,8 @@ class BlinxGlue:
     self.sent_playing = False
     self.announced_levels = set()
     self.warned_bits = set()
+    self.warned_names = set()
+    self.shop_seen = None
     self.last_game_warning = 0.0
     client.on_new_item.append(self.new_item)
     client.on_death_link.append(self.death_link)
@@ -520,6 +544,10 @@ class BlinxGlue:
       self.mem.write(ADDR.retryHolderCount, (3).to_bytes(2, byteorder="little"))
       self.mem.write(ADDR.timeHolderCount, (3).to_bytes(2, byteorder="little"))
       self.mem.write(ADDR.trashMaxHoldCount, (5).to_bytes(2, byteorder="little"))
+      # Nothing is unlocked (1-1 included) until the level items arrive.
+      self.mem.write(self.mask_addr, bytes(8))
+      # Ignore purchase events that happened before the client attached.
+      self.shop_seen = int.from_bytes(self.mem.read(self.shop_addr, 4), "little")
       print(self.unlocked_levels())
 
     except Exception as err:
@@ -550,6 +578,9 @@ class BlinxGlue:
     try:
       current_mask = int.from_bytes(mem.read(self.mask_addr, 8), "little")
       collected = mem.read(self.collect_addr, COLLECT_ARRAY_BYTES)
+      shop_header = mem.read(self.shop_addr, 4 + SHOP_RING_WORDS * 2)
+      map_screen = int.from_bytes(mem.read(ADDR.lastMapScreen, 4), "little")
+      best_times = mem.read(BEST_TIME_BASE, BEST_TIME_COUNT * BEST_TIME_STRIDE)
 
     except Exception as err:
       ap_warn(f"game memory read failed ({err}); will reattach")
@@ -578,6 +609,94 @@ class BlinxGlue:
       self.announced_levels |= levels
 
     await self.send_new_checks(collected)
+    await self.send_beaten_checks(best_times)
+    await self.send_shop_checks(shop_header, map_screen)
+
+  async def send_locations_by_name(self, names):
+    client = self.client
+    game_locations = client.location_name_to_id.get(client.game)
+    if not game_locations:
+      return
+
+    batch = []
+    for name in names:
+      location_id = game_locations.get(name)
+      if location_id is None:
+        if name not in self.warned_names:
+          ap_warn(f"no location named {name!r} in the data package")
+          self.warned_names.add(name)
+
+        continue
+
+      if location_id not in client.checked_locations and location_id not in batch:
+        batch.append(location_id)
+        ap_log(f"Check: {paint(name, 'green')}")
+
+
+    if batch:
+      await client.send_location_checks(batch)
+
+
+  async def send_beaten_checks(self, best_times):
+    # "menu - level:1-1" has nothing to unlock it, so it is sent as soon as we connect. Each beaten
+    # level sends the unlock location of the next level in LEVEL_ORDER.
+    names = ["menu - level:1-1"]
+    for position, label in enumerate(LEVEL_ORDER[:-1]):
+      offset = BEATEN_IDS[label] * BEST_TIME_STRIDE
+      if int.from_bytes(best_times[offset : offset + 4], "little"):
+        names.append(f"menu - level:{LEVEL_ORDER[position + 1]}")
+
+
+    await self.send_locations_by_name(names)
+
+  def shop_location_name(self, kind, arg, map_screen):
+    shop = SHOP_SCREENS.get(map_screen)
+    if shop is None:
+      ap_warn(f"purchase while the map screen value was {map_screen:#x}, which isn't in SHOP_SCREENS; add `{map_screen:#x}: <shop number>` to name this shop")
+
+      return None
+
+    if kind in SHOP_UPGRADES:
+      return f"{shop}-shop - {SHOP_UPGRADES[kind]}"
+
+    if kind == SHOP_SWEEPER_KIND:
+      sweeper = SWEEPER_TYPES.get(arg)
+      if sweeper is None:
+        ap_warn(f"bought a sweeper with unknown variant id {arg:#x}; add it to SWEEPER_TYPES")
+
+        return None
+
+      return f"{shop}-shop - sweeper:{sweeper}"
+
+    ap_warn(f"unknown shop event kind {kind:#x}")
+
+    return None
+
+  async def send_shop_checks(self, shop_header, map_screen):
+    if not self.client.location_name_to_id.get(self.client.game):
+      return
+
+    count = int.from_bytes(shop_header[:4], "little")
+    if self.shop_seen is None or count < self.shop_seen:
+      # The game restarted or a savestate was loaded; the old events are meaningless.
+      self.shop_seen = count
+      return
+
+    if count - self.shop_seen > SHOP_RING_WORDS:
+      ap_warn(f"{count - self.shop_seen - SHOP_RING_WORDS} shop purchase event(s) were overwritten before they were read")
+      self.shop_seen = count - SHOP_RING_WORDS
+
+    names = []
+    for index in range(self.shop_seen, count):
+      offset = 4 + (index % SHOP_RING_WORDS) * 2
+      word = int.from_bytes(shop_header[offset : offset + 2], "little")
+      name = self.shop_location_name(word & 0xFF, word >> 8, map_screen)
+      if name:
+        names.append(name)
+
+
+    self.shop_seen = count
+    await self.send_locations_by_name(names)
 
   async def send_new_checks(self, collected):
     client = self.client
@@ -637,7 +756,7 @@ async def main_async(args):
   host, port = parse_server(args.server)
   state_path = args.state_file or f"ap_state_{args.name}.json"
   client = ArchipelagoClient(host, port, args.game, args.name, args.password, args.death_link, state_path)
-  glue = BlinxGlue(client, int(args.mask_addr, 0), int(args.collect_addr, 0), args.poll)
+  glue = BlinxGlue(client, int(args.mask_addr, 0), int(args.collect_addr, 0), int(args.shop_addr, 0), args.poll)
 
   # Do not include sys.argv[0] here since parse_args(args=...) parses every item in the list directly
   mouse_hook_args = [args.pitch_addr, args.yaw_addr, f"--sensitivity={args.sensitivity}", f"--rate={args.rate}"]
@@ -657,6 +776,7 @@ def main():
   parser.add_argument("--password", default="")
   parser.add_argument("--mask-addr", required=True, help="unlock mask address (install_level_select_gate.py cave)")
   parser.add_argument("--collect-addr", required=True, help="collect bit array address (install_collect_tracker.py cave)")
+  parser.add_argument("--shop-addr", required=True, help="shop event ring address (install_shop_tracker.py cave)")
   parser.add_argument("--death-link", action="store_true")
   parser.add_argument("--state-file", default="")
   parser.add_argument("--poll", type=float, default=0.25, help="seconds between game memory polls")
