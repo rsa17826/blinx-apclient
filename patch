@@ -28,4 +28,6 @@ echo -e '\e[36m./_patch/ap/install_level_select_gate.py 0x1d7e78 0x1\e[0m'
 ./_patch/ap/install_level_select_gate.py 0x1d7e78 0x1
 echo -e '\e[36m./_patch/ap/install_collect_tracker.py 0x1d7b80\e[0m'
 ./_patch/ap/install_collect_tracker.py 0x1d7b80
+echo -e '\e[36m./_patch/ap/install_shop_tracker.py 0x1d7c1a\e[0m'
+./_patch/ap/install_shop_tracker.py 0x1d7c1a
 echo -e "\e[36mSUCCESS!!!!!!!!\e[0m"

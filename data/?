@@ -1,0 +1,11 @@
+changes biased on last entered level
+./lib/gdb_rsp.py read 0x0094bb18 1
+./lib/gdb_rsp.py read 0x0094bd58 1
+./lib/gdb_rsp.py read 0x009559f8 1
+./lib/gdb_rsp.py read 0x0094f158 1
+
+
+are all showing the id of last entered level
+./lib/gdb_rsp.py read 0x00379300 1
+./lib/gdb_rsp.py read 0x0050246c 1
+./lib/gdb_rsp.py read 0x00509ce8 1

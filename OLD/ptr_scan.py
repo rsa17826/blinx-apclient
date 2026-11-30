@@ -7,6 +7,7 @@ Usage:
     python3 ptr_scan.py refs <hex_value> [--ram-mb M]
     python3 ptr_scan.py bytes <hex_byte_string> [--ram-mb M]
     python3 ptr_scan.py snap <out_file> [--ram-mb M]
+    python3 ptr_scan.py series <snap1> <snap2> ... --values V1,V2,... [--width 1|2|4] [--noise-a N1 --noise-b N2]
     python3 ptr_scan.py diff <a> <b> [--noise-a N1 --noise-b N2] [--min HEX] [--max HEX] [--limit L]
     python3 ptr_scan.py chain <hex_value> [--back N] [--depth D] [--static-max HEX] [--limit L] [--ram-mb M]
 
@@ -340,6 +341,51 @@ def cmd_diff(args):
   print(f"{total} changed word(s) in 0x{low:x}..0x{high:x}; showed {shown} ({len(noise)} noise word(s) ignored)")
 
 
+def cmd_series(args):
+  if bool(args.noise_a) != bool(args.noise_b):
+    raise RuntimeError("--noise-a and --noise-b must be given together")
+
+  snaps = [read_snapshot(path) for path in args.files]
+  values = [int(v, 0) for v in args.values.split(",")]
+  if len(values) != len(snaps):
+    raise RuntimeError("--values needs exactly one value per snapshot")
+
+  if any(len(s) != len(snaps[0]) for s in snaps):
+    raise RuntimeError("snapshots differ in size")
+
+  if args.width not in (1, 2, 4):
+    raise RuntimeError("--width must be 1, 2 or 4")
+
+  mask = (1 << (8 * args.width)) - 1
+  shifts = list(range(0, 32, 8 * args.width))
+  noise = set()
+  if args.noise_a:
+    na = read_snapshot(args.noise_a)
+    nb = read_snapshot(args.noise_b)
+    noise = {i for i, (x, y) in enumerate(zip(na, nb)) if x != y}
+
+  init_mapper()
+  low = int(args.min, 16)
+  high = int(args.max, 16)
+  found = 0
+  for i, words in enumerate(zip(*snaps)):
+    if words.count(words[0]) == len(words) or i in noise:
+      continue
+
+    for shift in shifts:
+      if all(((w >> shift) & mask) == v for w, v in zip(words, values)):
+        virtuals = MAPPER.virtuals(i * 4)
+        if not virtuals or not low <= virtuals[0] < high:
+          continue
+
+        found += 1
+        print(f"  0x{virtuals[0] + shift // 8:08x}")
+
+
+
+  print(f"{found} address(es) follow the series {args.values} (width {args.width})")
+
+
 def number(text):
   return int(text, 0)
 
@@ -381,6 +427,16 @@ def main():
   p.add_argument("--small", type=number, default=0, help="only show words where both values are <= this (counters and flags)")
   p.add_argument("--byte", default="", help="LOW-HIGH: only show words where a byte newly became a value in this range (e.g. 0x71-0x74)")
   p.set_defaults(fn=cmd_diff)
+
+  p = sub.add_parser("series")
+  p.add_argument("files", nargs="+")
+  p.add_argument("--values", required=True, help="comma list, one value per snapshot (e.g. 1,2,3)")
+  p.add_argument("--width", type=number, default=1, help="1, 2 or 4 bytes")
+  p.add_argument("--noise-a")
+  p.add_argument("--noise-b")
+  p.add_argument("--min", default="0x10000")
+  p.add_argument("--max", default="0x4000000")
+  p.set_defaults(fn=cmd_series)
 
   p = sub.add_parser("bytes")
   p.add_argument("hexbytes")

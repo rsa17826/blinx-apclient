@@ -6,8 +6,10 @@ else
   echo "Starting virtual Xbox controller..."
   setsid python setup-plug_controller.py >/dev/null 2>&1 &
   disown
+  sleep .1
 fi
 
 PITCH=0x00141fb5
 YAW=0x00141fb9
 python start-mouse_hook_fast.py $PITCH $YAW
+0x1d7c20
