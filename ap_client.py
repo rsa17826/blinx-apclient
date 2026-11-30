@@ -38,7 +38,7 @@ sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
 from fastmem import FastMemWriter # noqa: E402
 
-COLORS = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36}
+COLORS: dict[str, int] = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36}
 
 # Level ids as the game numbers them (world-stage -> id)
 WORLD_BASE = {1: 0, 2: 4, 3: 8, 4: 16, 5: 12, 6: 20, 7: 28, 8: 32}
@@ -47,6 +47,12 @@ LEVEL_LABELS = {level_id: label for label, level_id in LEVEL_IDS.items()}
 LEVEL_ITEM_RE = re.compile(r"level:([1-8])-([1-4])")
 LEVEL_COUNT = 36
 COLLECT_ARRAY_BYTES = 24
+
+
+class ADDR:
+  retryHolderCount = 0x9E370D
+  timeHolderCount = 0x9E3712
+  trashMaxHoldCount = 0x9E3710
 
 
 def paint(text, color):
@@ -436,7 +442,7 @@ class BlinxGlue:
     self.poll_seconds = poll_seconds
     self.retryHolderCount = 0
     self.timeHolderCount = 0
-    self.mem: FastMemWriter | None = None
+    self.mem: FastMemWriter = None
     self.sent_playing = False
     self.announced_levels = set()
     self.warned_bits = set()
@@ -475,16 +481,16 @@ class BlinxGlue:
 
       case "upg:retryHolder":
         self.retryHolderCount += 1
-        self.mem.write(0x9E370D, 3 + self.retryHolderCount)
+        self.mem.write(ADDR.retryHolderCount, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
         return
 
       case "upg:timeHolder":
         self.timeHolderCount += 1
-        self.mem.write(0x9E3712, 3 + self.timeHolderCount)
+        self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
         return
 
       case "upg:moreTrash":
-        self.mem.write(0x9E3710, 10)
+        self.mem.write(ADDR.trashMaxHoldCount, (10).to_bytes(2, byteorder="little"))
         return
 
 
@@ -511,9 +517,10 @@ class BlinxGlue:
 
     try:
       self.mem = FastMemWriter()
-      self.mem.write(0x9E370D, (3).to_bytes(2, byteorder="little"))
-      self.mem.write(0x9E3712, (3).to_bytes(2, byteorder="little"))
-      self.mem.write(0x9E3710, (5).to_bytes(2, byteorder="little"))
+      self.mem.write(ADDR.retryHolderCount, (3).to_bytes(2, byteorder="little"))
+      self.mem.write(ADDR.timeHolderCount, (3).to_bytes(2, byteorder="little"))
+      self.mem.write(ADDR.trashMaxHoldCount, (5).to_bytes(2, byteorder="little"))
+      print(self.unlocked_levels())
 
     except Exception as err:
       if time.time() - self.last_game_warning > 10:
@@ -560,6 +567,7 @@ class BlinxGlue:
 
     if client.items_synced:
       levels = self.unlocked_levels()
+      print(levels)
       desired = sum(1 << level_id for level_id in levels)
       if current_mask != desired:
         mem.write_verified(self.mask_addr, desired.to_bytes(8, "little"), "unlock mask")
