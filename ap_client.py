@@ -36,7 +36,7 @@ import websockets
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
-from fastmem import FastMemWriter  noqa: E402
+from fastmem import FastMemWriter # noqa: E402
 
 COLORS = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36}
 
@@ -109,10 +109,10 @@ class ArchipelagoClient:
     self.slot_info = {}
     self.players = []
     self.slot_data = {}
-    self.item_id_to_name = {}# game -> {id: name}
-    self.location_id_to_name = {}# game -> {id: name}
-    self.location_name_to_id = {}  game -> {name: id}
-    self.received_items = {}# index -> (item name, NetworkItem)
+    self.item_id_to_name = {} # game -> {id: name}
+    self.location_id_to_name = {} # game -> {id: name}
+    self.location_name_to_id = {} # game -> {name: id}
+    self.received_items = {} # index -> (item name, NetworkItem)
     self.scouted_items = {}
     self.hints = []
     self.last_death_link_time = None
@@ -120,8 +120,8 @@ class ArchipelagoClient:
     self.on_connected = []
     self.on_received_items = []
     self.on_room_update = []
-    self.on_new_item = []  called with (index, name, item) once per newly received item
-    self.on_death_link = []# called with (source, cause)
+    self.on_new_item = [] #  called with (index, name, item) once per newly received item
+    self.on_death_link = [] # called with (source, cause)
 
   def url(self, scheme):
     return f"{scheme}://{self.host}{f':{self.port}' if self.port else ''}"
@@ -256,7 +256,7 @@ class ArchipelagoClient:
     for callback in self.on_connected:
       callback()
 
-    await self.send_status_update(10)  CLIENT_READY
+    await self.send_status_update(10) # CLIENT_READY
     await self.request_hints()
 
   async def on_connection_refused(self, packet):
@@ -434,7 +434,9 @@ class BlinxGlue:
     self.mask_addr = mask_addr
     self.collect_addr = collect_addr
     self.poll_seconds = poll_seconds
-    self.mem = None
+    self.retryHolderCount = 0
+    self.timeHolderCount = 0
+    self.mem: FastMemWriter | None = None
     self.sent_playing = False
     self.announced_levels = set()
     self.warned_bits = set()
@@ -471,6 +473,20 @@ class BlinxGlue:
         print("TODO can now use sweeper 0a")
         return
 
+      case "upg:retryHolder":
+        self.retryHolderCount += 1
+        self.mem.write(0x9E370D, 3 + self.retryHolderCount)
+        return
+
+      case "upg:timeHolder":
+        self.timeHolderCount += 1
+        self.mem.write(0x9E3712, 3 + self.timeHolderCount)
+        return
+
+      case "upg:moreTrash":
+        self.mem.write(0x9E3710, 10)
+        return
+
 
     if not LEVEL_ITEM_RE.search(name):
       ap_warn(f"no game effect implemented for item {name!r}")
@@ -495,6 +511,9 @@ class BlinxGlue:
 
     try:
       self.mem = FastMemWriter()
+      self.mem.write(0x9E370D, (3).to_bytes(2, byteorder="little"))
+      self.mem.write(0x9E3712, (3).to_bytes(2, byteorder="little"))
+      self.mem.write(0x9E3710, (5).to_bytes(2, byteorder="little"))
 
     except Exception as err:
       if time.time() - self.last_game_warning > 10:
@@ -532,7 +551,7 @@ class BlinxGlue:
 
     client = self.client
     if client.is_authenticated and not self.sent_playing:
-      await client.send_status_update(20)# CLIENT_PLAYING
+      await client.send_status_update(20) # CLIENT_PLAYING
       self.sent_playing = True
 
     if not client.is_authenticated:
