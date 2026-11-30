@@ -114,7 +114,7 @@ def get_key():
 
 class State:
   def __init__(self):
-    self.candidates = None  # numpy array of addresses, or None
+    self.candidates = None # numpy array of addresses, or None
     self.last_snapshot_path = None
     self.round_num = 0
     self.scan_base = SCAN_BASE
