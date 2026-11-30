@@ -507,12 +507,16 @@ class BlinxGlue:
         return
 
       case "upg:retryHolder":
-        self.retryHolderCount += 1
+        if self.retryHolderCount < 250:
+          self.retryHolderCount += 1
+
         self.mem.write(ADDR.retryHolderCount, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
         return
 
       case "upg:timeHolder":
-        self.timeHolderCount += 1
+        if self.timeHolderCount < 250:
+          self.timeHolderCount += 1
+
         self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
         return
 
