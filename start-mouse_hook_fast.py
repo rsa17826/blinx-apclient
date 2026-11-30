@@ -24,7 +24,7 @@ import threading
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
 from iman_client import FilterConnection
-from fastmem import FastMemWriter # noqa: E402
+from fastmem import FastMemWriter  # noqa: E402
 
 PIDFILE = "/tmp/virtual_xbox_controller.pid"
 FIFO_PATH = "/tmp/virtual_xbox_controller.fifo"
@@ -74,7 +74,11 @@ class GamepadClient:
     self.fifo.close()
 
 
-def main():
+clientConnected = False
+fdm = True
+
+
+def main(_args=None):
   enterPressed = False
   parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
   parser.add_argument("pitch_addr", help="hex address of pitch_value scratch float")
@@ -82,7 +86,7 @@ def main():
   parser.add_argument("--sensitivity", type=float, default=0.003, help="radians per raw mouse-delta unit")
   parser.add_argument("--rate", type=float, default=120.0, help="max write flush rate in Hz")
   parser.add_argument("--invert-y", action="store_true")
-  args = parser.parse_args()
+  args = parser.parse_args(args=_args)
   paused = True
   pitch_addr = int(args.pitch_addr, 16)
   yaw_addr = int(args.yaw_addr, 16)
@@ -161,10 +165,11 @@ def main():
     ly = -fwd * 32767
 
     # Normalize diagonal movement vector
-    # TODO if clientConnected and not fdm:
-    #   if lx != 0 and ly != 0:
-    #     lx = int(lx * 0.7071)
-    #     ly = int(ly * 0.7071)
+    if clientConnected and not fdm:
+      if lx != 0 and ly != 0:
+        lx = int(lx * 0.7071)
+        ly = int(ly * 0.7071)
+
 
     gamepad.write(km.EV_ABS, km.ABS_X, lx)
     gamepad.write(km.EV_ABS, km.ABS_Y, ly)
@@ -215,7 +220,7 @@ def main():
 
         # Mouse Look Motion
         if ev["type"] == km.EV_REL:
-          if ev["code"] == 0: # REL_X
+          if ev["code"] == 0:  # REL_X
             with state_lock:
               state["yaw"] += ev["value"] * args.sensitivity
               state["yaw"] = (state["yaw"] + TWO_PI) % TWO_PI
@@ -225,7 +230,7 @@ def main():
               state["dirty"] = True
 
             block = True
-          elif ev["code"] == 1: # REL_Y
+          elif ev["code"] == 1:  # REL_Y
             with state_lock:
               state["pitch"] += y_sign * ev["value"] * args.sensitivity
               state["pitch"] = max(PITCH_MIN, min(PITCH_MAX, state["pitch"]))

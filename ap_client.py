@@ -36,7 +36,7 @@ import websockets
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
-from fastmem import FastMemWriter  # noqa: E402
+from fastmem import FastMemWriter # noqa: E402
 
 COLORS = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36}
 
@@ -109,10 +109,10 @@ class ArchipelagoClient:
     self.slot_info = {}
     self.players = []
     self.slot_data = {}
-    self.item_id_to_name = {}  # game -> {id: name}
-    self.location_id_to_name = {}  # game -> {id: name}
-    self.location_name_to_id = {}  # game -> {name: id}
-    self.received_items = {}  # index -> (item name, NetworkItem)
+    self.item_id_to_name = {} # game -> {id: name}
+    self.location_id_to_name = {} # game -> {id: name}
+    self.location_name_to_id = {} # game -> {name: id}
+    self.received_items = {} # index -> (item name, NetworkItem)
     self.scouted_items = {}
     self.hints = []
     self.last_death_link_time = None
@@ -120,8 +120,8 @@ class ArchipelagoClient:
     self.on_connected = []
     self.on_received_items = []
     self.on_room_update = []
-    self.on_new_item = []  # called with (index, name, item) once per newly received item
-    self.on_death_link = []  # called with (source, cause)
+    self.on_new_item = [] # called with (index, name, item) once per newly received item
+    self.on_death_link = [] # called with (source, cause)
 
   def url(self, scheme):
     return f"{scheme}://{self.host}{f':{self.port}' if self.port else ''}"
@@ -256,7 +256,7 @@ class ArchipelagoClient:
     for callback in self.on_connected:
       callback()
 
-    await self.send_status_update(10)  # CLIENT_READY
+    await self.send_status_update(10) # CLIENT_READY
     await self.request_hints()
 
   async def on_connection_refused(self, packet):
@@ -429,11 +429,10 @@ class ArchipelagoClient:
 class BlinxGlue:
   """Connects the AP client to the game's RAM (unlock mask, collect-tracker array)."""
 
-  def __init__(self, client, mask_addr, collect_addr, location_format, poll_seconds):
+  def __init__(self, client, mask_addr, collect_addr, poll_seconds):
     self.client = client
     self.mask_addr = mask_addr
     self.collect_addr = collect_addr
-    self.location_format = location_format
     self.poll_seconds = poll_seconds
     self.mem = None
     self.sent_playing = False
@@ -507,7 +506,7 @@ class BlinxGlue:
 
     client = self.client
     if client.is_authenticated and not self.sent_playing:
-      await client.send_status_update(20)  # CLIENT_PLAYING
+      await client.send_status_update(20) # CLIENT_PLAYING
       self.sent_playing = True
 
     if not client.is_authenticated:
@@ -546,7 +545,7 @@ class BlinxGlue:
       location_id = game_locations.get(name)
       if location_id is None:
         if bit not in self.warned_bits:
-          ap_warn(f"no location named {name!r} in the data package (bit {bit}); check --location-format")
+          ap_warn(f"no location named {name!r} in the data package (bit {bit});")
           self.warned_bits.add(bit)
 
         continue
@@ -576,11 +575,23 @@ def parse_server(text):
 
 
 async def main_async(args):
+  import start_mouse_hook_fast
+
+  start_mouse_hook_fast.clientConnected = True
+  start_mouse_hook_fast.fdm = False
   host, port = parse_server(args.server)
   state_path = args.state_file or f"ap_state_{args.name}.json"
   client = ArchipelagoClient(host, port, args.game, args.name, args.password, args.death_link, state_path)
-  glue = BlinxGlue(client, int(args.mask_addr, 0), int(args.collect_addr, 0), args.location_format, args.poll)
-  await asyncio.gather(client.run(), glue.run())
+  glue = BlinxGlue(client, int(args.mask_addr, 0), int(args.collect_addr, 0), args.poll)
+
+  # Do not include sys.argv[0] here since parse_args(args=...) parses every item in the list directly
+  mouse_hook_args = [args.pitch_addr, args.yaw_addr, f"--sensitivity={args.sensitivity}", f"--rate={args.rate}"]
+  if args.invert_y:
+    mouse_hook_args.append("--invert-y")
+
+  mouse_task = asyncio.to_thread(start_mouse_hook_fast.main, mouse_hook_args)
+
+  await asyncio.gather(client.run(), glue.run(), mouse_task)
 
 
 def main():
@@ -591,10 +602,17 @@ def main():
   parser.add_argument("--password", default="")
   parser.add_argument("--mask-addr", required=True, help="unlock mask address (install_level_select_gate.py cave)")
   parser.add_argument("--collect-addr", required=True, help="collect bit array address (install_collect_tracker.py cave)")
-  parser.add_argument("--location-format", required=True, help='location name per collectible, e.g. "{level} Collectible {n}"')
   parser.add_argument("--death-link", action="store_true")
   parser.add_argument("--state-file", default="")
   parser.add_argument("--poll", type=float, default=0.25, help="seconds between game memory polls")
+
+  # Add these missing arguments so ap_client.py doesn't throw unrecognized arguments error:
+  parser.add_argument("pitch_addr", help="hex address of pitch_value scratch float")
+  parser.add_argument("yaw_addr", help="hex address of yaw_value scratch float")
+  parser.add_argument("--sensitivity", type=float, default=0.003, help="radians per raw mouse-delta unit")
+  parser.add_argument("--rate", type=float, default=120.0, help="max write flush rate in Hz")
+  parser.add_argument("--invert-y", action="store_true")
+
   args = parser.parse_args()
   try:
     asyncio.run(main_async(args))
