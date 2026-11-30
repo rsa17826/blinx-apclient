@@ -102,6 +102,8 @@ def load_state(path):
 
   state.setdefault("seed", None)
   state.setdefault("last_received_item", 0)
+  # NOTE must resend all items, they're not going to be saved in the game
+  state["last_received_item"] = 0
   state.setdefault("sent_bits", [])
   state.setdefault("use_wss", True)
   return state
@@ -546,13 +548,11 @@ class BlinxGlue:
       self.mem.write(ADDR.timeHolderCount, (3).to_bytes(2, byteorder="little"))
       self.mem.write(ADDR.trashMaxHoldCount, (5).to_bytes(2, byteorder="little"))
       # ANCHOR
-      self.mem.write(ADDR.gold, (99999).to_bytes(2, byteorder="little"))
+      self.mem.write_float(ADDR.gold, (99999))
       # Nothing is unlocked (1-1 included) until the level items arrive.
       self.mem.write(self.mask_addr, bytes(8))
       # Ignore purchase events that happened before the client attached.
       self.shop_seen = int.from_bytes(self.mem.read(self.shop_addr, 4), "little")
-
-      # print(self.unlocked_levels())
 
     except Exception as err:
       if time.time() - self.last_game_warning > 10:
