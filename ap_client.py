@@ -74,6 +74,7 @@ class ADDR:
   timeHolderCount = 0x9E3712
   trashMaxHoldCount = 0x9E3710
   lastMapScreen = 0x009E70FC
+  gold = 0x009E3740
 
 
 def paint(text, color):
@@ -544,6 +545,8 @@ class BlinxGlue:
       self.mem.write(ADDR.retryHolderCount, (3).to_bytes(2, byteorder="little"))
       self.mem.write(ADDR.timeHolderCount, (3).to_bytes(2, byteorder="little"))
       self.mem.write(ADDR.trashMaxHoldCount, (5).to_bytes(2, byteorder="little"))
+      # ANCHOR
+      self.mem.write(ADDR.gold, (99999).to_bytes(2, byteorder="little"))
       # Nothing is unlocked (1-1 included) until the level items arrive.
       self.mem.write(self.mask_addr, bytes(8))
       # Ignore purchase events that happened before the client attached.
@@ -667,7 +670,8 @@ class BlinxGlue:
 
         return None
 
-      return f"{shop}-shop - sweeper:{sweeper}"
+      print(sweeper, " from ", shop)
+      return f"null-shop - sweeper:{sweeper}"
 
     ap_warn(f"unknown shop event kind {kind:#x}")
 
