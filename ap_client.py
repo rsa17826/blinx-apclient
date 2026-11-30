@@ -66,7 +66,7 @@ SHOP_SWEEPER_KIND = 0x10
 SWEEPER_TYPES = {1: "t2", 2: "t2", 3: "t2", 4: "t2", 5: "t3", 6: "t3", 8: "flame", 9: "water", 0xA: "sand"}
 # value of ADDR.lastMapScreen -> shop number. Fill in as you learn the values: the client prints
 # the value it saw whenever a purchase happens on a screen that isn't listed here.
-SHOP_SCREENS: dict[int, int] = {}
+SHOP_SCREENS: dict[int, int] = {0: 1, 1: 2, 2: 3, 8: 8, 7: 7, 5: 6, 3: 5, 4: 4, 9: 9}
 
 
 class ADDR:
@@ -548,7 +548,8 @@ class BlinxGlue:
       self.mem.write(self.mask_addr, bytes(8))
       # Ignore purchase events that happened before the client attached.
       self.shop_seen = int.from_bytes(self.mem.read(self.shop_addr, 4), "little")
-      print(self.unlocked_levels())
+
+      # print(self.unlocked_levels())
 
     except Exception as err:
       if time.time() - self.last_game_warning > 10:
@@ -598,7 +599,7 @@ class BlinxGlue:
 
     if client.items_synced:
       levels = self.unlocked_levels()
-      print(levels)
+      # print(levels)
       desired = sum(1 << level_id for level_id in levels)
       if current_mask != desired:
         mem.write_verified(self.mask_addr, desired.to_bytes(8, "little"), "unlock mask")
@@ -644,7 +645,7 @@ class BlinxGlue:
     for position, label in enumerate(LEVEL_ORDER[:-1]):
       offset = BEATEN_IDS[label] * BEST_TIME_STRIDE
       if int.from_bytes(best_times[offset : offset + 4], "little"):
-        names.append(f"menu - level:{LEVEL_ORDER[position + 1]}")
+        names.append(f"{LEVEL_ORDER[position]} - level:{LEVEL_ORDER[position + 1]}")
 
 
     await self.send_locations_by_name(names)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-. vars.bash
+. ./vars.bash
 
 trap 'echo -e "\e[31mFAILED at line $LINENO!\e[0m"; exit 1' ERR
 
