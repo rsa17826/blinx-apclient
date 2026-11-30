@@ -7,7 +7,7 @@ from fastmem import FastMemWriter
 mem = FastMemWriter()
 try:
   thing = bytes.fromhex(sys.argv[1])
-  mem.write(0x009E374D, bytes([0xA]))
+  mem.write(0x009E374D, bytes([0x1]))
   for addr in range(1, 12, 0x1):
     mem.write(0x009E374D + addr, thing)
 
