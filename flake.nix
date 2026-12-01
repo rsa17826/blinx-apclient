@@ -31,6 +31,7 @@
             # pyyaml
             # pyelftools
             # pyxbe
+            numpy
             pyghidra
           ]
         );

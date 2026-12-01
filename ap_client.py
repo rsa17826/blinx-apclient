@@ -25,6 +25,7 @@ What it does:
 
 """
 
+from typing import Literal
 import argparse
 import asyncio
 import json
@@ -75,6 +76,34 @@ class ADDR:
   trashMaxHoldCount = 0x9E3710
   lastMapScreen = 0x009E70FC
   gold = 0x009E3740
+
+
+def levelNameToIndex(w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], remap: bool) -> int:
+  if remap:
+    match w:
+      case 1 | 2 | 3 | 6:
+        return (w - 1) * 4 + (l - 1)
+
+      case 5:
+        return ((w - 1) - 1) * 4 + (l - 1)
+
+      case 4 | 7 | 8 | 9:
+        return ((w - 1) + 1) * 4 + (l - 1)
+
+
+
+  return (w - 1) * 4 + (l - 1)
+
+
+# for i in range(1, 10):
+#   a = ["1-1", "1-2", "1-3", "1-4", "2-1", "2-2", "2-3", "2-4", "3-1", "3-2", "3-3", "3-4", "5-1", "5-2", "5-3", "5-4", "4-1", "4-2", "4-3", "4-4", "6-1", "6-2", "6-3", "6-4", "rush1", "rush2", "rush3", "rush4", "7-1", "7-2", "7-3", "7-4", "8-1", "8-2", "8-3", "8-4", "9-1"]
+#   print(i)
+#   id = levelNameToIndex(i, 1, remap=True)
+#   print(id)
+#   print(a[id])
+#   print("\n\n")
+
+# os._exit(0)
 
 
 def paint(text, color):
@@ -541,6 +570,11 @@ class BlinxGlue:
 
 
     return levels
+
+  def markLevelNew(self, w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], new: Literal[1] | Literal[0]) -> None:
+    levelNameToIndex(w, l, remap=True)
+    addr = ({"1-1": 0x9E4764})[f"{w}-{l}"]
+    self.mem.write(addr, new.to_bytes(2, byteorder="little"))
 
   def ensure_game(self):
     if self.mem is not None:
