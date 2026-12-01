@@ -74,6 +74,7 @@ class ADDR:
   retryHolderCount = 0x9E370D
   timeHolderCount = 0x9E3712
   trashMaxHoldCount = 0x9E3710
+  DBJUMP_FLAG = 0x1D7CAA
   lastMapScreen = 0x009E70FC
   gold = 0x009E3740
 
@@ -497,6 +498,7 @@ class BlinxGlue:
     self.poll_seconds = poll_seconds
     self.retryHolderCount = 0
     self.timeHolderCount = 0
+    self.moveDbjump = 0
     self.moreTrash = False
     self.mem: FastMemWriter = None
     self.sent_playing = False
@@ -513,6 +515,7 @@ class BlinxGlue:
     self.mem.write(ADDR.retryHolderCount, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.trashMaxHoldCount, (10 if self.moreTrash else 5).to_bytes(2, byteorder="little"))
+    self.mem.write(ADDR.DBJUMP_FLAG, (self.moveDbjump).to_bytes(2, byteorder="little"))
     # ANCHOR
     self.mem.write_float(ADDR.gold, (99999))
     # Nothing is unlocked (1-1 included) until the level items arrive.
@@ -529,57 +532,69 @@ class BlinxGlue:
 
 
   def new_item(self, index, name, item):
-    self.resyncStats()
-    match name:
-      case "filler:nothing" | "move:dbjump":
+    try:
+      match name:
+        case "filler:nothing":
+          return
+
+        case "move:fdm":
+          start_mouse_hook_fast.fdm = True
+          return
+
+        case "move:dbjump":
+          self.moveDbjump = 1
+          return
+
+        case "sweeper:flame":
+          print("TODO can now use sweeper 08")
+          return
+
+        case "sweeper:t3":
+          print("TODO can now use sweeper 05/06")
+          return
+
+        case "sweeper:t2":
+          print("TODO can now use sweeper 01/02/03/?04?")
+          return
+
+        case "sweeper:water":
+          print("TODO can now use sweeper 09")
+          return
+
+        case "sweeper:sand":
+          print("TODO can now use sweeper 0a")
+          return
+
+        case "upg:retryHolder":
+          if self.retryHolderCount < 250:
+            self.retryHolderCount += 1
+
+          self.mem.write(ADDR.retryHolderCount, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
+          return
+
+        case "upg:timeHolder":
+          if self.timeHolderCount < 250:
+            self.timeHolderCount += 1
+
+          self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
+          return
+
+        case "upg:moreTrash":
+          self.moreTrash = True
+          self.mem.write(ADDR.trashMaxHoldCount, (10).to_bytes(2, byteorder="little"))
+          return
+
+
+      if LEVEL_ITEM_RE.search(name):
         return
 
-      case "move:fdm":
-        start_mouse_hook_fast.fdm = True
-        return
-
-      case "sweeper:flame":
-        print("TODO can now use sweeper 08")
-        return
-
-      case "sweeper:t3":
-        print("TODO can now use sweeper 05/06")
-        return
-
-      case "sweeper:t2":
-        print("TODO can now use sweeper 01/02/03/?04?")
-        return
-
-      case "sweeper:water":
-        print("TODO can now use sweeper 09")
-        return
-
-      case "sweeper:sand":
-        print("TODO can now use sweeper 0a")
-        return
-
-      case "upg:retryHolder":
-        if self.retryHolderCount < 250:
-          self.retryHolderCount += 1
-
-        self.mem.write(ADDR.retryHolderCount, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
-        return
-
-      case "upg:timeHolder":
-        if self.timeHolderCount < 250:
-          self.timeHolderCount += 1
-
-        self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
-        return
-
-      case "upg:moreTrash":
-        self.moreTrash = True
-        self.mem.write(ADDR.trashMaxHoldCount, (10).to_bytes(2, byteorder="little"))
-        return
-
-
-    if not LEVEL_ITEM_RE.search(name):
       ap_warn(f"no game effect implemented for item {name!r}")
+
+    except Exception as e:
+      ap_error(f"ERROR RECEIVING ITEM {e}")
+
+    finally:
+      self.resyncStats()
 
 
   def death_link(self, source, cause):
