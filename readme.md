@@ -21,11 +21,11 @@ default.xbe hashes
 
 - fdm
 - dbjump
-- each time power
-- each unique sweeper type
+- each time power - TODO
+- each unique sweeper type - TODO add some ui to change sweeper among all received types
 - each level
 - each time holder
 - each retry holder
-- ability to press buttons
-- ability to hit targets
-- each shop entrance
+- ability to press buttons - TODO
+- ability to hit targets - TODO
+- each shop entrance - TODO
