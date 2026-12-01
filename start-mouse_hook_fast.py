@@ -205,130 +205,155 @@ def main(_args=None):
 
   def iman_loop():
     nonlocal paused
-    try:
-      while not stop_event.is_set():
-        ev = conn.read_event()
-        block = False
-        if ev["type"] == km.EV_KEY and ev["code"] == km.KEY_PAGEDOWN and ev["value"] == 1:
-          paused = not paused
-          conn.block_input(ev["seq"], True)
-          continue
+    nonlocal conn
+    while not stop_event.is_set():
+      try:
+        while not stop_event.is_set():
+          ev = conn.read_event()
+          block = False
+          if ev["type"] == km.EV_KEY and ev["code"] == km.KEY_PAGEDOWN and ev["value"] == 1:
+            paused = not paused
+            conn.block_input(ev["seq"], True)
+            continue
 
-        if paused:
-          conn.block_input(ev["seq"], False)
-          continue
+          if paused:
+            conn.block_input(ev["seq"], False)
+            continue
 
-        # Mouse Look Motion
-        if ev["type"] == km.EV_REL:
-          if ev["code"] == 0: # REL_X
-            with state_lock:
-              state["yaw"] += ev["value"] * args.sensitivity
-              state["yaw"] = (state["yaw"] + TWO_PI) % TWO_PI
-              if state["yaw"] > math.pi:
-                state["yaw"] -= TWO_PI
+          # Mouse Look Motion
+          if ev["type"] == km.EV_REL:
+            if ev["code"] == 0: # REL_X
+              with state_lock:
+                state["yaw"] += ev["value"] * args.sensitivity
+                state["yaw"] = (state["yaw"] + TWO_PI) % TWO_PI
+                if state["yaw"] > math.pi:
+                  state["yaw"] -= TWO_PI
 
-              state["dirty"] = True
+                state["dirty"] = True
 
-            block = True
-          elif ev["code"] == 1: # REL_Y
-            with state_lock:
-              state["pitch"] += y_sign * ev["value"] * args.sensitivity
-              state["pitch"] = max(PITCH_MIN, min(PITCH_MAX, state["pitch"]))
-              state["dirty"] = True
+              block = True
+            elif ev["code"] == 1: # REL_Y
+              with state_lock:
+                state["pitch"] += y_sign * ev["value"] * args.sensitivity
+                state["pitch"] = max(PITCH_MIN, min(PITCH_MAX, state["pitch"]))
+                state["dirty"] = True
 
-            block = True
-
-
-        # Keyboard & Mouse Button Input
-        elif ev["type"] == km.EV_KEY:
-          code = ev["code"]
-          pressed = bool(ev["value"])
-
-          # WASD -> Left Stick
-          if code in key_states:
-            key_states[code] = pressed
-            update_left_stick()
-            block = True
-
-          elif code == km.KEY_KP7:
-            subprocess.Popen(args=["./call/il_superbomb"], executable="./call/il_superbomb")
-          elif code == km.KEY_KP9:
-            storedangle["pitch"], storedangle["yaw"] = state["pitch"], state["yaw"]
-            print(f'\n\nstoredangle = {"{"}"pitch": {storedangle["pitch"]}, "yaw": {storedangle["yaw"]}{"}"}\n\n')
-
-          # LButton -> Controller X
-          elif code == km.BTN_LEFT:
-            gamepad.write(km.EV_KEY, km.BTN_NORTH, 1 if pressed else 0)
-            gamepad.syn()
-            block = True
-
-          # Space -> Controller A
-          elif code == km.KEY_SPACE:
-            gamepad.write(km.EV_KEY, km.BTN_SOUTH, 1 if pressed else 0)
-            gamepad.syn()
-            block = True
-
-          # RButton -> Controller B
-          elif code == km.BTN_RIGHT or code == km.KEY_ESC:
-            gamepad.write(km.EV_KEY, km.BTN_EAST, 1 if pressed else 0)
-            gamepad.syn()
-            block = True
-
-          # E Key -> Controller Y
-          elif code == km.KEY_E:
-            gamepad.write(km.EV_KEY, km.BTN_WEST, 1 if pressed else 0)
-            gamepad.syn()
-            block = True
-
-          # Q Key -> Left Bumper (LB)
-          elif code == km.KEY_Q:
-            gamepad.write(km.EV_KEY, km.BTN_TL, 1 if pressed else 0)
-            gamepad.syn()
-            block = True
-
-          # Middle Mouse / R Key -> Right Bumper (RB)
-          elif code in (km.BTN_MIDDLE, km.KEY_R):
-            gamepad.write(km.EV_KEY, km.BTN_TR, 1 if pressed else 0)
-            gamepad.syn()
-            block = True
-
-          # Left Shift -> Left Trigger (LT / Aim)
-          elif code == km.KEY_LEFTSHIFT:
-            gamepad.write(km.EV_ABS, km.ABS_Z, 255 if pressed else 0)
-            gamepad.syn()
-            block = True
-
-          # Right Shift -> Right Trigger (RT / Shoot)
-          elif code == km.KEY_RIGHTSHIFT:
-            gamepad.write(km.EV_ABS, km.ABS_RZ, 255 if pressed else 0)
-            gamepad.syn()
-            block = True
-
-          # Left Control -> L3 (Left Stick Click)
-          elif code == km.KEY_LEFTCTRL:
-            gamepad.write(km.EV_KEY, km.BTN_THUMBL, 1 if pressed else 0)
-            gamepad.syn()
-            block = True
-
-          # Tab -> Back / Select
-          elif code == km.KEY_TAB:
-            gamepad.write(km.EV_KEY, km.BTN_SELECT, 1 if pressed else 0)
-            gamepad.syn()
-            block = True
-          elif code == km.KEY_ENTER:
-            nonlocal enterPressed
-            enterPressed = True
-            gamepad.write(km.EV_KEY, km.BTN_START, 1 if pressed else 0)
-            gamepad.syn()
-            block = True
+              block = True
 
 
-        conn.block_input(ev["seq"], block)
+          # Keyboard & Mouse Button Input
+          elif ev["type"] == km.EV_KEY:
+            code = ev["code"]
+            pressed = bool(ev["value"])
+
+            # WASD -> Left Stick
+            if code in key_states:
+              key_states[code] = pressed
+              update_left_stick()
+              block = True
+
+            elif code == km.KEY_KP7:
+              subprocess.Popen(args=["./call/il_superbomb"], executable="./call/il_superbomb")
+            elif code == km.KEY_KP9:
+              storedangle["pitch"], storedangle["yaw"] = state["pitch"], state["yaw"]
+              print(f'\n\nstoredangle = {"{"}"pitch": {storedangle["pitch"]}, "yaw": {storedangle["yaw"]}{"}"}\n\n')
+
+            # LButton -> Controller X
+            elif code == km.BTN_LEFT:
+              gamepad.write(km.EV_KEY, km.BTN_NORTH, 1 if pressed else 0)
+              gamepad.syn()
+              block = True
+
+            # Space -> Controller A
+            elif code == km.KEY_SPACE:
+              gamepad.write(km.EV_KEY, km.BTN_SOUTH, 1 if pressed else 0)
+              gamepad.syn()
+              block = True
+
+            # RButton -> Controller B
+            elif code == km.BTN_RIGHT or code == km.KEY_ESC:
+              gamepad.write(km.EV_KEY, km.BTN_EAST, 1 if pressed else 0)
+              gamepad.syn()
+              block = True
+
+            # E Key -> Controller Y
+            elif code == km.KEY_E:
+              gamepad.write(km.EV_KEY, km.BTN_WEST, 1 if pressed else 0)
+              gamepad.syn()
+              block = True
+
+            # Q Key -> Left Bumper (LB)
+            elif code == km.KEY_Q:
+              gamepad.write(km.EV_KEY, km.BTN_TL, 1 if pressed else 0)
+              gamepad.syn()
+              block = True
+
+            # Middle Mouse / R Key -> Right Bumper (RB)
+            elif code in (km.BTN_MIDDLE, km.KEY_R):
+              gamepad.write(km.EV_KEY, km.BTN_TR, 1 if pressed else 0)
+              gamepad.syn()
+              block = True
+
+            # Left Shift -> Left Trigger (LT / Aim)
+            elif code == km.KEY_LEFTSHIFT:
+              gamepad.write(km.EV_ABS, km.ABS_Z, 255 if pressed else 0)
+              gamepad.syn()
+              block = True
+
+            # Right Shift -> Right Trigger (RT / Shoot)
+            elif code == km.KEY_RIGHTSHIFT:
+              gamepad.write(km.EV_ABS, km.ABS_RZ, 255 if pressed else 0)
+              gamepad.syn()
+              block = True
+
+            # Left Control -> L3 (Left Stick Click)
+            elif code == km.KEY_LEFTCTRL:
+              gamepad.write(km.EV_KEY, km.BTN_THUMBL, 1 if pressed else 0)
+              gamepad.syn()
+              block = True
+
+            # Tab -> Back / Select
+            elif code == km.KEY_TAB:
+              gamepad.write(km.EV_KEY, km.BTN_SELECT, 1 if pressed else 0)
+              gamepad.syn()
+              block = True
+            elif code == km.KEY_ENTER:
+              nonlocal enterPressed
+              enterPressed = True
+              gamepad.write(km.EV_KEY, km.BTN_START, 1 if pressed else 0)
+              gamepad.syn()
+              block = True
 
 
-    except ConnectionError as err:
-      print(f"IMan connection lost: {err}")
-      stop_event.set()
+          conn.block_input(ev["seq"], block)
+
+
+      except ConnectionError as err:
+        print(f"IMan connection lost: {err}")
+        for code in key_states:
+          key_states[code] = False
+
+        gamepad.write(km.EV_ABS, km.ABS_RZ, 0)
+        gamepad.write(km.EV_ABS, km.ABS_X, 0)
+        gamepad.write(km.EV_ABS, km.ABS_Y, 0)
+        gamepad.write(km.EV_ABS, km.ABS_Z, 0)
+        gamepad.write(km.EV_KEY, km.BTN_EAST, 0)
+        gamepad.write(km.EV_KEY, km.BTN_NORTH, 0)
+        gamepad.write(km.EV_KEY, km.BTN_SELECT, 0)
+        gamepad.write(km.EV_KEY, km.BTN_SOUTH, 0)
+        gamepad.write(km.EV_KEY, km.BTN_START, 0)
+        gamepad.write(km.EV_KEY, km.BTN_THUMBL, 0)
+        gamepad.write(km.EV_KEY, km.BTN_TL, 0)
+        gamepad.write(km.EV_KEY, km.BTN_TR, 0)
+        gamepad.write(km.EV_KEY, km.BTN_WEST, 0)
+        gamepad.syn()
+        conn = FilterConnection(
+          name="xemu-mouselook-fast",
+          keyboards=True,
+          mice=True,
+          keycodes=[],
+        )
+
 
 
   flush_thread = threading.Thread(target=flush_loop, daemon=True)

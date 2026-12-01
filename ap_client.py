@@ -520,13 +520,11 @@ class BlinxGlue:
     # unlock all levels
     for id in range(0, 35):
       addr = 0x009E4780 + id * 0x2C
-      print(addr, 1 if id in levels else 0, self.mem.read(addr, 1))
       self.mem.write(addr, (1).to_bytes(2, byteorder="little"))
 
     # mark levels as new if the level is really unlocked
     for id in range(0, 35):
       addr = 0x9E4764 + id * 0x2C
-      print(addr, 1 if id in levels else 0, self.mem.read(addr, 1))
       self.mem.write(addr, (0 if id in levels else 1).to_bytes(2, byteorder="little"))
 
 
@@ -612,20 +610,6 @@ class BlinxGlue:
 
     try:
       self.mem = FastMemWriter()
-
-      # self.mem.write(ADDR.retryHolderCount, (3).to_bytes(2, byteorder="little"))
-      # self.mem.write(ADDR.timeHolderCount, (3).to_bytes(2, byteorder="little"))
-      # self.mem.write(ADDR.trashMaxHoldCount, (5).to_bytes(2, byteorder="little"))
-      # # ANCHOR
-      # self.mem.write_float(ADDR.gold, (99999))
-      # # Nothing is unlocked (1-1 included) until the level items arrive.
-      # self.mem.write(self.mask_addr, bytes(8))
-      # # Ignore purchase events that happened before the client attached.
-      # self.shop_seen = int.from_bytes(self.mem.read(self.shop_addr, 4), "little")
-      # for id in range(0, 35):
-      #   addr = 0x009E4780 + id * 0x2C
-      #   print(addr, 1 if id in levels else 0, self.mem.read(addr, 1))
-      #   self.mem.write(addr, (1).to_bytes(2, byteorder="little"))
 
     except Exception as err:
       if time.time() - self.last_game_warning > 10:
