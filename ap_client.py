@@ -506,7 +506,32 @@ class BlinxGlue:
     client.on_new_item.append(self.new_item)
     client.on_death_link.append(self.death_link)
 
+  def resyncStats(self):
+    levels = self.unlocked_levels()
+    self.mem.write(ADDR.retryHolderCount, (3).to_bytes(2, byteorder="little"))
+    self.mem.write(ADDR.timeHolderCount, (3).to_bytes(2, byteorder="little"))
+    self.mem.write(ADDR.trashMaxHoldCount, (5).to_bytes(2, byteorder="little"))
+    # ANCHOR
+    self.mem.write_float(ADDR.gold, (99999))
+    # Nothing is unlocked (1-1 included) until the level items arrive.
+    self.mem.write(self.mask_addr, bytes(8))
+    # Ignore purchase events that happened before the client attached.
+    self.shop_seen = int.from_bytes(self.mem.read(self.shop_addr, 4), "little")
+    # unlock all levels
+    for id in range(0, 35):
+      addr = 0x009E4780 + id * 0x2C
+      print(addr, 1 if id in levels else 0, self.mem.read(addr, 1))
+      self.mem.write(addr, (1).to_bytes(2, byteorder="little"))
+
+    # mark levels as new if the level is really unlocked
+    for id in range(0, 35):
+      addr = 0x9E4764 + id * 0x2C
+      print(addr, 1 if id in levels else 0, self.mem.read(addr, 1))
+      self.mem.write(addr, (0 if id in levels else 1).to_bytes(2, byteorder="little"))
+
+
   def new_item(self, index, name, item):
+    self.resyncStats()
     match name:
       case "filler:nothing":
         return
@@ -572,9 +597,14 @@ class BlinxGlue:
     return levels
 
   def markLevelNew(self, w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], new: Literal[1] | Literal[0]) -> None:
-    levelNameToIndex(w, l, remap=True)
-    addr = ({"1-1": 0x9E4764})[f"{w}-{l}"]
+    id = levelNameToIndex(w, l, remap=True)
+    addr = 0x9E4764 + id * 0x2C
     self.mem.write(addr, new.to_bytes(2, byteorder="little"))
+
+  def lockLevel(self, w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], locked: Literal[1] | Literal[0]) -> None:
+    id = levelNameToIndex(w, l, remap=True)
+    addr = 0x009E4780 + id * 0x2C
+    self.mem.write(addr, locked.to_bytes(2, byteorder="little"))
 
   def ensure_game(self):
     if self.mem is not None:
@@ -582,15 +612,20 @@ class BlinxGlue:
 
     try:
       self.mem = FastMemWriter()
-      self.mem.write(ADDR.retryHolderCount, (3).to_bytes(2, byteorder="little"))
-      self.mem.write(ADDR.timeHolderCount, (3).to_bytes(2, byteorder="little"))
-      self.mem.write(ADDR.trashMaxHoldCount, (5).to_bytes(2, byteorder="little"))
-      # ANCHOR
-      self.mem.write_float(ADDR.gold, (99999))
-      # Nothing is unlocked (1-1 included) until the level items arrive.
-      self.mem.write(self.mask_addr, bytes(8))
-      # Ignore purchase events that happened before the client attached.
-      self.shop_seen = int.from_bytes(self.mem.read(self.shop_addr, 4), "little")
+
+      # self.mem.write(ADDR.retryHolderCount, (3).to_bytes(2, byteorder="little"))
+      # self.mem.write(ADDR.timeHolderCount, (3).to_bytes(2, byteorder="little"))
+      # self.mem.write(ADDR.trashMaxHoldCount, (5).to_bytes(2, byteorder="little"))
+      # # ANCHOR
+      # self.mem.write_float(ADDR.gold, (99999))
+      # # Nothing is unlocked (1-1 included) until the level items arrive.
+      # self.mem.write(self.mask_addr, bytes(8))
+      # # Ignore purchase events that happened before the client attached.
+      # self.shop_seen = int.from_bytes(self.mem.read(self.shop_addr, 4), "little")
+      # for id in range(0, 35):
+      #   addr = 0x009E4780 + id * 0x2C
+      #   print(addr, 1 if id in levels else 0, self.mem.read(addr, 1))
+      #   self.mem.write(addr, (1).to_bytes(2, byteorder="little"))
 
     except Exception as err:
       if time.time() - self.last_game_warning > 10:
