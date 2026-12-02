@@ -1,2 +1,2 @@
 #!/usr/bin/env sh
-./call/settime.py --replace ff 2 pause 2 rec 2 rew 2 slow 2 && ./call/settrash.py 4F && ./lib/gdb_rsp.py write 0x9e370c 02
+./call/settime.py --replace pause 4 && ./call/settrash.py 4F && ./lib/gdb_rsp.py write 0x9e370c 03

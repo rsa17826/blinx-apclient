@@ -44,3 +44,7 @@ make cat medal only count after collection, while on ground for 3s and abort if 
 make deathlink work and make it trigger on each retry and only trigger retry usage not full kill
 
 make restarting the game not send checks
+
+make collecting medals not do anything so don't see collections screen after beating
+
+remove tut popups
