@@ -331,5 +331,9 @@ def main():
   ttk.Button(time_controls, text="Remove", command=on_time_remove).pack()
   status_var = tk.StringVar(value="Click an image to select or add it.")
   ttk.Label(root, textvariable=status_var).pack(anchor="w", padx=8)
+  try:
+    root.mainloop()
 
-  root.mainloop()
+  except KeyboardInterrupt:
+    os._exit(0)
+

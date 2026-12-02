@@ -565,6 +565,26 @@ class BlinxGlue:
           inventory.SWEEPER_UNLOCKED["sand"] = True
           return
 
+        case "move:pause":
+          inventory.TIME_UNLOCKED["pause"] = True
+          return
+
+        case "move:slow":
+          inventory.TIME_UNLOCKED["slow"] = True
+          return
+
+        case "move:ff":
+          inventory.TIME_UNLOCKED["ff"] = True
+          return
+
+        case "move:rew":
+          inventory.TIME_UNLOCKED["rew"] = True
+          return
+
+        case "move:rec":
+          inventory.TIME_UNLOCKED["rec"] = True
+          return
+
         case "upg:retryHolder":
           if self.retryHolderCount < 250:
             self.retryHolderCount += 1
