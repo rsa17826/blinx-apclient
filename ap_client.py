@@ -39,7 +39,7 @@ import websockets
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
-from fastmem import FastMemWriter # noqa: E402
+from fastmem import FastMemWriter  # noqa: E402
 
 COLORS: dict[str, int] = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36}
 
@@ -169,10 +169,10 @@ class ArchipelagoClient:
     self.slot_info = {}
     self.players = []
     self.slot_data = {}
-    self.item_id_to_name = {} # game -> {id: name}
-    self.location_id_to_name = {} # game -> {id: name}
-    self.location_name_to_id = {} # game -> {name: id}
-    self.received_items = {} # index -> (item name, NetworkItem)
+    self.item_id_to_name = {}  # game -> {id: name}
+    self.location_id_to_name = {}  # game -> {id: name}
+    self.location_name_to_id = {}  # game -> {name: id}
+    self.received_items = {}  # index -> (item name, NetworkItem)
     self.scouted_items = {}
     self.hints = []
     self.last_death_link_time = None
@@ -180,8 +180,8 @@ class ArchipelagoClient:
     self.on_connected = []
     self.on_received_items = []
     self.on_room_update = []
-    self.on_new_item = [] #  called with (index, name, item) once per newly received item
-    self.on_death_link = [] # called with (source, cause)
+    self.on_new_item = []  #  called with (index, name, item) once per newly received item
+    self.on_death_link = []  # called with (source, cause)
 
   def url(self, scheme):
     return f"{scheme}://{self.host}{f':{self.port}' if self.port else ''}"
@@ -316,7 +316,7 @@ class ArchipelagoClient:
     for callback in self.on_connected:
       callback()
 
-    await self.send_status_update(10) # CLIENT_READY
+    await self.send_status_update(10)  # CLIENT_READY
     await self.request_hints()
 
   async def on_connection_refused(self, packet):
@@ -545,23 +545,24 @@ class BlinxGlue:
           return
 
         case "sweeper:flame":
-          print("TODO can now use sweeper 08")
+          inventory.SWEEPER_UNLOCKED["flame"] = True
           return
 
         case "sweeper:t3":
-          print("TODO can now use sweeper 05/06")
+          inventory.SWEEPER_UNLOCKED["t3"] = True
           return
 
         case "sweeper:t2":
-          print("TODO can now use sweeper 01/02/03/?04?")
+          inventory.SWEEPER_UNLOCKED["t2"] = True
+          # print("TODO can now use sweeper 01/02/03/?04?")
           return
 
         case "sweeper:water":
-          print("TODO can now use sweeper 09")
+          inventory.SWEEPER_UNLOCKED["water"] = True
           return
 
         case "sweeper:sand":
-          print("TODO can now use sweeper 0a")
+          inventory.SWEEPER_UNLOCKED["sand"] = True
           return
 
         case "upg:retryHolder":
@@ -666,7 +667,7 @@ class BlinxGlue:
 
     client = self.client
     if client.is_authenticated and not self.sent_playing:
-      await client.send_status_update(20) # CLIENT_PLAYING
+      await client.send_status_update(20)  # CLIENT_PLAYING
       self.sent_playing = True
 
     if not client.is_authenticated:
@@ -828,6 +829,7 @@ def parse_server(text):
 
 
 import start_mouse_hook_fast
+import inventory
 
 
 async def main_async(args):
@@ -845,8 +847,9 @@ async def main_async(args):
     mouse_hook_args.append("--invert-y")
 
   mouse_task = asyncio.to_thread(start_mouse_hook_fast.main, mouse_hook_args)
+  inventory_task = asyncio.to_thread(inventory.main)
 
-  await asyncio.gather(client.run(), glue.run(), mouse_task)
+  await asyncio.gather(client.run(), glue.run(), mouse_task, inventory_task)
 
 
 def main():

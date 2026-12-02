@@ -28,6 +28,8 @@
             keystone-engine
             websockets
             evdev
+            tkinter
+            pillow
             # pyyaml
             # pyelftools
             # pyxbe

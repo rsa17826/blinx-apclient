@@ -4,55 +4,332 @@ import sys, os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
 from fastmem import FastMemWriter
 
-
-class ADDR:
-  retryHolderCount = 0x9E370D
-  timeHolderCount = 0x9E3712
-  trashMaxHoldCount = 0x9E3710
-  DBJUMP_FLAG = 0x1D7CAA
-  lastMapScreen = 0x009E70FC
-  gold = 0x009E3740
-
-
-class unlocked:
-  class sweeper:
-    t1 = True
-    t2 = False
-    t3 = False
-    sand = False
-    fire = False
-    water = False
-
-  class time:
-    _2 = False
-    _3 = False
-    _4 = False
-    _5 = False
-    _6 = False
+SWEEPER_UNLOCKED = {
+  "t1": True,
+  "t2": False,
+  "t3": False,
+  "sand": False,
+  "flame": False,
+  "water": False,
+}
+TIME_UNLOCKED = {
+  "02": False,
+  "03": False,
+  "04": False,
+  "05": False,
+  "06": False,
+}
 
 
-def loadUi():
-  mem = FastMemWriter()
-  maxTrash = mem.read(0x9E3710, 1)
-  maxTime = mem.read(0x9E3712, 1)
-  # show slots up to maxTrash
-  mem.close()
+def main():
+  def update(trash=None, time=None, sweeper=None, outfit=None) -> None:
+    mem = FastMemWriter()
+    try:
+      if trash is not None:
+        max_trash = int.from_bytes(mem.read(0x9E3710, 1))
+        if len(trash) > max_trash:
+          raise ValueError(f"Trash list is limited to {max_trash} items.")
+
+        print(trash, len(trash), (len(trash)).to_bytes(2, byteorder="little"))
+        mem.write(0x009E374D, (len(trash)).to_bytes(2, byteorder="little"))
+        for i, value in enumerate(trash[::-1], start=1):
+          mem.write(0x009E374D + i, bytes([value]))
 
 
-def update(trash, time, sweeper, outfit) -> None:
-  mem = FastMemWriter()
-  try:
-    mem.write(0x009E374D, len(trash))
-    for i in range(1, len(trash) + 1, 0x1):
-      mem.write(0x009E374D + i, bytes.fromhex(trash[i - 1]))
+      if time is not None:
+        max_time = int.from_bytes(mem.read(0x9E3712, 1))
+        if len(time) > max_time:
+          raise ValueError(f"Time list is limited to {max_time} items.")
 
-    mem.write(0x009E373C, len(time))
-    for i in range(1, len(time) + 1, 0x2):
-      mem.write(0x009E3728 + i, bytes([time[i - 1], 0x0A]))
+        mem.write(0x009E373C, len(time))
+        for i, value in enumerate(time, start=1):
+          mem.write(0x9E3728 + i, bytes([value, 0x0A]))
 
-    mem.write(0x9E3714, bytes.fromhex(outfit))
-    mem.write(0x9E374C, bytes.fromhex(sweeper))
 
-  finally:
-    mem.close()
+      if outfit is not None:
+        mem.write(0x9E3714, bytes.fromhex(outfit))
 
+      if sweeper is not None:
+        mem.write(0x9E374C, bytes.fromhex(sweeper))
+
+
+    finally:
+      mem.close()
+
+
+  import os
+  import tkinter as tk
+  from tkinter import ttk, messagebox
+  from PIL import Image, ImageTk, ImageOps
+
+  BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+  INVENTORY_DIR = os.path.join(BASE_DIR, "inventory")
+  THUMB_SIZE = (96, 72)
+
+  photos = {}  # Keep references so Tkinter does not discard the images.
+
+  def image_records(category):
+    """Find PNGs recursively; return (display name, path, unlocked)."""
+    base = os.path.join(INVENTORY_DIR, category)
+    records = []
+
+    for folder, _, filenames in os.walk(base):
+      for filename in filenames:
+        if not filename.lower().endswith(".png"):
+          continue
+
+        path = os.path.join(folder, filename)
+        stem = os.path.splitext(filename)[0]
+        relative_folder = os.path.relpath(folder, base)
+
+        if category == "sweeper":
+          unlocked = SWEEPER_UNLOCKED.get(relative_folder, False)
+          label = f"{relative_folder}/{stem}"
+        elif category == "time":
+          unlocked = TIME_UNLOCKED.get(stem, False)
+          label = stem
+        else:
+          unlocked = True
+          label = stem
+
+        records.append((label, path, unlocked))
+
+
+    return sorted(records, key=lambda item: item[0].lower())
+
+  def make_thumbnail(path, unlocked):
+    image = Image.open(path).convert("RGBA")
+    image.thumbnail(THUMB_SIZE)
+
+    if not unlocked:
+      image = ImageOps.grayscale(image).convert("RGBA")
+
+    return ImageTk.PhotoImage(image)
+
+  def byte_value(value):
+    number = int(value, 16)
+    if not 0 <= number <= 0xFF:
+      raise ValueError(f"{value!r} is not a single byte")
+
+    return number
+
+  def add_to_ordered_list(listbox, value):
+    # Inserts at the selected position, or appends if nothing is selected.
+    selected = listbox.curselection()
+    index = selected[0] if selected else tk.END
+    listbox.insert(index, value)
+
+  def move_item(listbox, offset):
+    selected = listbox.curselection()
+    if not selected:
+      return
+
+    old_index = selected[0]
+    new_index = old_index + offset
+    if not 0 <= new_index < listbox.size():
+      return
+
+    value = listbox.get(old_index)
+    listbox.delete(old_index)
+    listbox.insert(new_index, value)
+    listbox.selection_set(new_index)
+    listbox.activate(new_index)
+
+  def remove_item(listbox):
+    selected = listbox.curselection()
+    if selected:
+      listbox.delete(selected[0])
+
+
+  def populate_image_picker(parent, records, on_add, columns=4):
+    """Build a grid of clickable image tiles."""
+    frame = ttk.Frame(parent)
+
+    for index, (label, path, unlocked) in enumerate(records):
+      photo = make_thumbnail(path, unlocked)
+      photos[path] = photo
+
+      tile = ttk.Frame(frame, padding=4)
+      tile.grid(row=index // columns, column=index % columns, padx=3, pady=3)
+
+      image_label = tk.Label(tile, image=photo, cursor="hand2")
+      image_label.pack()
+      text_label = tk.Label(
+        tile,
+        text=label,
+        fg="black" if unlocked else "grey",
+        cursor="hand2",
+      )
+      text_label.pack()
+
+      # Capture this record's values for the click handler.
+      callback = lambda value=label, enabled=unlocked: on_add(value) if enabled else None
+      image_label.bind("<Button-1>", lambda _event, cb=callback: cb())
+      text_label.bind("<Button-1>", lambda _event, cb=callback: cb())
+
+    return frame
+
+  def get_limit(address):
+    mem = FastMemWriter()
+    try:
+      return int.from_bytes(mem.read(address, 1))
+
+    finally:
+      mem.close()
+
+
+  def update_trash():
+    values = [byte_value(v) for v in trash_list.get(0, tk.END)]
+    limit = get_limit(0x9E3710)
+    if len(values) > limit:
+      raise ValueError(f"Trash list is limited to {limit} items.")
+
+    update(trash=values)
+
+  def update_time():
+    values = [byte_value(v) for v in time_list.get(0, tk.END)]
+    limit = get_limit(0x9E3712)
+    if len(values) > limit:
+      raise ValueError(f"Time list is limited to {limit} items.")
+
+    update(time=values)
+
+  def on_trash_add(value):
+    limit = get_limit(0x9E3710)
+    if trash_list.size() >= limit:
+      status_var.set(f"Trash list is full (limit: {limit}).")
+      return
+
+    add_to_ordered_list(trash_list, value)
+    update_trash()
+
+  def on_time_add(value):
+    limit = get_limit(0x9E3712)
+    if time_list.size() >= limit:
+      status_var.set(f"Time list is full (limit: {limit}).")
+      return
+
+    add_to_ordered_list(time_list, value)
+    update_time()
+
+  def on_trash_move(offset):
+    move_item(trash_list, offset)
+    update_trash()
+
+  def on_time_move(offset):
+    move_item(time_list, offset)
+    update_time()
+
+  def on_trash_remove():
+    remove_item(trash_list)
+    update_trash()
+
+  def on_time_remove():
+    remove_item(time_list)
+    update_time()
+
+  def choose_sweeper(label):
+    sweeper_var.set(label)
+    selected_sweeper.config(text=f"Selected: {label}")
+    update(sweeper=label.rsplit("/", 1)[-1])
+
+  def choose_outfit(label):
+    outfit_var.set(label)
+    selected_outfit.config(text=f"Selected: {label}")
+    update(outfit=label)
+
+  root = tk.Tk()
+  root.configure(bg="#202124")
+
+  style = ttk.Style(root)
+  style.theme_use("clam")
+  style.configure(".", background="#202124", foreground="#eeeeee")
+  style.configure("TFrame", background="#202124")
+  style.configure("TLabel", background="#202124", foreground="#eeeeee")
+  style.configure("TButton", background="#3c4043", foreground="#eeeeee")
+  _ = style.map("TButton", background=[("active", "#5f6368")])
+  style.configure("TNotebook", background="#202124", borderwidth=0)
+  style.configure("TNotebook.Tab", background="#3c4043", foreground="#eeeeee")
+  _ = style.map("TNotebook.Tab", background=[("selected", "#5f6368")])
+
+  root.title("Inventory Selector")
+
+  notebook = ttk.Notebook(root)
+  notebook.pack(fill="both", expand=True, padx=8, pady=8)
+
+  # Sweeper selection
+  sweeper_tab = ttk.Frame(notebook, padding=8)
+  notebook.add(sweeper_tab, text="Sweeper")
+  sweeper_var = tk.StringVar()
+
+  sweeper_records = image_records("sweeper")
+  sweeper_sections = {}
+
+  for label, path, unlocked in sweeper_records:
+    section = label.split("/", 1)[0]
+    sweeper_sections.setdefault(section, []).append((label, path, unlocked))
+
+  selected_sweeper = ttk.Label(sweeper_tab, text="Select an unlocked sweeper")
+  for column, (section, records) in enumerate(sorted(sweeper_sections.items())):
+    section_frame = ttk.LabelFrame(sweeper_tab, text=section, padding=6)
+    section_frame.grid(row=0, column=column, padx=6, pady=6, sticky="n")
+
+    picker = populate_image_picker(
+      section_frame,
+      records,
+      choose_sweeper,
+      columns=1,  # vertical items within each horizontal section
+    )
+    picker.pack()
+
+  # Outfit selection
+  outfit_tab = ttk.Frame(notebook, padding=8)
+  notebook.add(outfit_tab, text="Outfit")
+  outfit_var = tk.StringVar()
+
+  selected_outfit = ttk.Label(outfit_tab, text="Select an outfit")
+  selected_outfit.pack(anchor="w")
+  populate_image_picker(outfit_tab, image_records("outfit"), choose_outfit).pack(anchor="w")
+
+  # Ordered, duplicate-friendly trash list
+  trash_tab = ttk.Frame(notebook, padding=8)
+  notebook.add(trash_tab, text="Trash")
+  trash_list = tk.Listbox(trash_tab, height=8, exportselection=False)
+  trash_list.grid(row=0, column=1, rowspan=2, padx=8, pady=4)
+
+  trash_picker = populate_image_picker(
+    trash_tab,
+    image_records("trash"),
+    lambda value: on_trash_add(value),
+    columns=3,
+  )
+  trash_picker.grid(row=0, column=0, sticky="nw")
+
+  trash_controls = ttk.Frame(trash_tab)
+  trash_controls.grid(row=1, column=1, sticky="n")
+  ttk.Button(trash_controls, text="↑", command=lambda: on_trash_move(-1)).pack()
+  ttk.Button(trash_controls, text="↓", command=lambda: on_trash_move(1)).pack()
+  ttk.Button(trash_controls, text="Remove", command=on_trash_remove).pack()
+
+  # Ordered, duplicate-friendly time list
+  time_tab = ttk.Frame(notebook, padding=8)
+  notebook.add(time_tab, text="Time")
+  time_list = tk.Listbox(time_tab, height=8, exportselection=False)
+  time_list.grid(row=0, column=1, rowspan=2, padx=8, pady=4)
+
+  time_picker = populate_image_picker(
+    time_tab,
+    image_records("time"),
+    lambda value: on_time_add(value),
+  )
+  time_picker.grid(row=0, column=0, sticky="nw")
+
+  time_controls = ttk.Frame(time_tab)
+  time_controls.grid(row=1, column=1, sticky="n")
+  ttk.Button(time_controls, text="↑", command=lambda: on_time_move(-1)).pack()
+  ttk.Button(time_controls, text="↓", command=lambda: on_time_move(1)).pack()
+  ttk.Button(time_controls, text="Remove", command=on_time_remove).pack()
+  status_var = tk.StringVar(value="Click an image to select or add it.")
+  ttk.Label(root, textvariable=status_var).pack(anchor="w", padx=8)
+
+  root.mainloop()
