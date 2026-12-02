@@ -722,6 +722,9 @@ class BlinxGlue:
       offset = BEATEN_IDS[label] * BEST_TIME_STRIDE
       if int.from_bytes(best_times[offset : offset + 4], "little"):
         names.append(f"{LEVEL_ORDER[position]} - level:{LEVEL_ORDER[position + 1]}")
+        if LEVEL_ORDER[position].endswith("-2"):
+          names.append(f"{LEVEL_ORDER[position]} - level:{LEVEL_ORDER[position + 1].replace('-3', '-shop')}")
+
 
 
     await self.send_locations_by_name(names)
