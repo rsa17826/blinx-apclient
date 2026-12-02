@@ -260,6 +260,9 @@ def main(_args=None):
 
             # LButton -> Controller X
             elif code == km.BTN_LEFT:
+              # with open("./a", "w") as f:
+              #   f.write("1" if (pressed) else "0")
+
               gamepad.write(km.EV_KEY, km.BTN_NORTH, 1 if pressed else 0)
               gamepad.syn()
               block = True

@@ -1,4 +1,4 @@
-works only on the file blinx the time sweeper (asia) (en,ja).xiso.iso
+works only on the file blinx the time sweeper (asia) (en,ja).xiso.iso - not platinum hits version
 
 ---
 

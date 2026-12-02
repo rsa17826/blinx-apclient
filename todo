@@ -39,6 +39,7 @@ beat level
 
 sweeping cat medal doesn't trigger collection
 
+make cat medal only count after collection, while on ground for 3s and abort if state is dead
 
 make deathlink work and make it trigger on each retry and only trigger retry usage not full kill
 

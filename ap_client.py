@@ -489,8 +489,7 @@ class ArchipelagoClient:
 class BlinxGlue:
   """Connects the AP client to the game's RAM (unlock mask, collect tracker, shop tracker, best times)."""
 
-  def __init__(self, client, mask_addr, collect_addr, shop_addr, dbjump_addr, poll_seconds):
-    self.dbjump_addr = dbjump_addr
+  def __init__(self, client, mask_addr, collect_addr, shop_addr, poll_seconds):
     self.client = client
     self.mask_addr = mask_addr
     self.collect_addr = collect_addr
@@ -674,11 +673,7 @@ class BlinxGlue:
       self.sent_playing = False
       return
 
-    if client.items_synced and self.dbjump_addr is not None:
-      allowed = 1 if any(n == "move:dbjump" for n, _ in client.received_items.values()) else 0
-      if mem.read(self.dbjump_addr, 1)[0] != allowed:
-        mem.write(self.dbjump_addr, bytes([allowed]))
-
+    if client.items_synced:
       levels = self.unlocked_levels()
       # print(levels)
       desired = sum(1 << level_id for level_id in levels)
@@ -839,7 +834,7 @@ async def main_async(args):
   host, port = parse_server(args.server)
   state_path = args.state_file or f"ap_state_{args.name}.json"
   client = ArchipelagoClient(host, port, args.game, args.name, args.password, args.death_link, state_path)
-  glue = BlinxGlue(client, int(args.mask_addr, 0), int(args.collect_addr, 0), int(args.shop_addr, 0), int(args.dbjump_addr, 0), args.poll)
+  glue = BlinxGlue(client, int(args.mask_addr, 0), int(args.collect_addr, 0), int(args.shop_addr, 0), args.poll)
 
   # Do not include sys.argv[0] here since parse_args(args=...) parses every item in the list directly
   mouse_hook_args = [args.pitch_addr, args.yaw_addr, f"--sensitivity={args.sensitivity}", f"--rate={args.rate}"]
@@ -853,7 +848,6 @@ async def main_async(args):
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-  parser.add_argument("--dbjump-addr", default="", help="double-jump flag address (install_dbjump_gate.py cave)")
   parser.add_argument("--server", required=True, help="host or host:port")
   parser.add_argument("--name", required=True, help="slot name")
   parser.add_argument("--game", required=True, help="the game name in the apworld")

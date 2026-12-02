@@ -6,7 +6,7 @@ else
   echo "Starting virtual Xbox controller..."
   setsid python setup-plug_controller.py >/dev/null 2>&1 &
   disown
-  sleep .1
+  sleep 1
 fi
 
 PITCH=0x00141fb5
