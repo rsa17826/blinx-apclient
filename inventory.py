@@ -12,6 +12,11 @@ SWEEPER_UNLOCKED = {
   "flame": False,
   "water": False,
 }
+TRASH_UNLOCKED = {
+  "4d": True,
+  "4f": False,
+  "54": False,
+}
 TIME_UNLOCKED = {
   "02": False,
   "03": False,
@@ -46,7 +51,6 @@ def update(trash=None, time=None, sweeper=None, outfit=None) -> None:
       if len(trash) > max_trash:
         raise ValueError(f"Trash list is limited to {max_trash} items.")
 
-      print(trash, len(trash), (len(trash)).to_bytes(2, byteorder="little"))
       mem.write(0x009E374D, (len(trash)).to_bytes(2, byteorder="little"))
       for i, value in enumerate(trash[::-1], start=1):
         mem.write(0x009E374D + i, bytes([value]))
@@ -252,6 +256,26 @@ def main():
     remove_item(time_list)
     update_time()
 
+  def on_trash_clear():
+    trash_list.delete(0, tk.END)
+    update_trash()
+
+  def on_time_clear():
+    time_list.delete(0, tk.END)
+    update_time()
+
+  def remove_clicked(event, remove_selected):
+    listbox = event.widget
+    index = listbox.nearest(event.y)
+    bbox = listbox.bbox(index)
+    # nearest() returns the last row for clicks below the items, so check the click is on the row.
+    if bbox is None or not bbox[1] <= event.y < bbox[1] + bbox[3]:
+      return
+
+    listbox.selection_clear(0, tk.END)
+    listbox.selection_set(index)
+    remove_selected()
+
   def choose_sweeper(label):
     sweeper_var.set(label)
     selected_sweeper.config(text=f"Selected: {label}")
@@ -314,6 +338,8 @@ def main():
   ttk.Button(trash_controls, text="↑", command=lambda: on_trash_move(-1)).pack()
   ttk.Button(trash_controls, text="↓", command=lambda: on_trash_move(1)).pack()
   ttk.Button(trash_controls, text="Remove", command=on_trash_remove).pack()
+  ttk.Button(trash_controls, text="Clear all", command=on_trash_clear).pack()
+  trash_list.bind("<Double-Button-1>", lambda event: remove_clicked(event, on_trash_remove))
 
   # Ordered, duplicate-friendly time list
   time_tab = ttk.Frame(notebook, padding=8)
@@ -329,6 +355,8 @@ def main():
   ttk.Button(time_controls, text="↑", command=lambda: on_time_move(-1)).pack()
   ttk.Button(time_controls, text="↓", command=lambda: on_time_move(1)).pack()
   ttk.Button(time_controls, text="Remove", command=on_time_remove).pack()
+  ttk.Button(time_controls, text="Clear all", command=on_time_clear).pack()
+  time_list.bind("<Double-Button-1>", lambda event: remove_clicked(event, on_time_remove))
   status_var = tk.StringVar(value="Click an image to select or add it.")
   status_bar = ttk.Frame(root)
   status_bar.pack(fill="x", padx=8, pady=(0, 4))

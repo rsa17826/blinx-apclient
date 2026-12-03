@@ -555,6 +555,18 @@ class BlinxGlue:
         case "filler:nothing":
           return
 
+        case "level:2-shop" | "level:3-shop" | "level:4-shop" | "level:5-shop" | "level:6-shop" | "level:7-shop" | "level:8-shop":
+          inventory.TRASH_UNLOCKED["4d"] = True
+          return
+
+        case "level:4-shop" | "level:5-shop" | "level:6-shop" | "level:7-shop" | "level:8-shop":
+          inventory.TRASH_UNLOCKED["4f"] = True
+          return
+
+        case "level:7-shop" | "level:8-shop":
+          inventory.TRASH_UNLOCKED["54"] = True
+          return
+
         case "move:fdm":
           start_mouse_hook_fast.fdm = True
           return
