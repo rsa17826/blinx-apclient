@@ -39,7 +39,7 @@ import websockets
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
-from fastmem import FastMemWriter  # noqa: E402
+from fastmem import FastMemWriter # noqa: E402
 
 COLORS: dict[str, int] = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36}
 
@@ -75,6 +75,7 @@ class ADDR:
   timeHolderCount = 0x9E3712
   trashMaxHoldCount = 0x9E3710
   DBJUMP_FLAG = 0x1D7CAA
+  TIME_FLAG = 0x1D7F34
   lastMapScreen = 0x009E70FC
   gold = 0x009E3740
 
@@ -169,10 +170,10 @@ class ArchipelagoClient:
     self.slot_info = {}
     self.players = []
     self.slot_data = {}
-    self.item_id_to_name = {}  # game -> {id: name}
-    self.location_id_to_name = {}  # game -> {id: name}
-    self.location_name_to_id = {}  # game -> {name: id}
-    self.received_items = {}  # index -> (item name, NetworkItem)
+    self.item_id_to_name = {} # game -> {id: name}
+    self.location_id_to_name = {} # game -> {id: name}
+    self.location_name_to_id = {} # game -> {name: id}
+    self.received_items = {} # index -> (item name, NetworkItem)
     self.scouted_items = {}
     self.hints = []
     self.last_death_link_time = None
@@ -180,8 +181,8 @@ class ArchipelagoClient:
     self.on_connected = []
     self.on_received_items = []
     self.on_room_update = []
-    self.on_new_item = []  #  called with (index, name, item) once per newly received item
-    self.on_death_link = []  # called with (source, cause)
+    self.on_new_item = [] #  called with (index, name, item) once per newly received item
+    self.on_death_link = [] # called with (source, cause)
 
   def url(self, scheme):
     return f"{scheme}://{self.host}{f':{self.port}' if self.port else ''}"
@@ -316,7 +317,7 @@ class ArchipelagoClient:
     for callback in self.on_connected:
       callback()
 
-    await self.send_status_update(10)  # CLIENT_READY
+    await self.send_status_update(10) # CLIENT_READY
     await self.request_hints()
 
   async def on_connection_refused(self, packet):
@@ -515,6 +516,23 @@ class BlinxGlue:
     self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.trashMaxHoldCount, (10 if self.moreTrash else 5).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.DBJUMP_FLAG, (self.moveDbjump).to_bytes(2, byteorder="little"))
+    timeAvail = 0
+    if inventory.TIME_UNLOCKED["02"]:
+      timeAvail |= 0x02
+
+    if inventory.TIME_UNLOCKED["03"]:
+      timeAvail |= 0x04
+
+    if inventory.TIME_UNLOCKED["04"]:
+      timeAvail |= 0x08
+
+    if inventory.TIME_UNLOCKED["05"]:
+      timeAvail |= 0x20
+
+    if inventory.TIME_UNLOCKED["06"]:
+      timeAvail |= 0x40
+
+    self.mem.write(ADDR.TIME_FLAG, timeAvail.to_bytes(2, byteorder="little"))
     # ANCHOR
     self.mem.write_float(ADDR.gold, (99999))
     # Nothing is unlocked (1-1 included) until the level items arrive.
@@ -566,23 +584,23 @@ class BlinxGlue:
           return
 
         case "move:pause":
-          inventory.TIME_UNLOCKED["pause"] = True
+          inventory.TIME_UNLOCKED["02"] = True
           return
 
         case "move:slow":
-          inventory.TIME_UNLOCKED["slow"] = True
+          inventory.TIME_UNLOCKED["03"] = True
           return
 
         case "move:ff":
-          inventory.TIME_UNLOCKED["ff"] = True
+          inventory.TIME_UNLOCKED["04"] = True
           return
 
         case "move:rew":
-          inventory.TIME_UNLOCKED["rew"] = True
+          inventory.TIME_UNLOCKED["05"] = True
           return
 
         case "move:rec":
-          inventory.TIME_UNLOCKED["rec"] = True
+          inventory.TIME_UNLOCKED["06"] = True
           return
 
         case "upg:retryHolder":
@@ -687,7 +705,7 @@ class BlinxGlue:
 
     client = self.client
     if client.is_authenticated and not self.sent_playing:
-      await client.send_status_update(20)  # CLIENT_PLAYING
+      await client.send_status_update(20) # CLIENT_PLAYING
       self.sent_playing = True
 
     if not client.is_authenticated:

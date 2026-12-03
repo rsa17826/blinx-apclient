@@ -43,7 +43,7 @@ import numpy as np
 
 HOST = "localhost"
 PORT = 4444
-RAM_SIZE = 128 * 1024 * 1024
+RAM_SIZE = 64 * 1024 * 1024
 CANDIDATES_FILE = "candidates.npy"
 
 

@@ -22,10 +22,20 @@ TIME_UNLOCKED = {
 
 
 def main():
+  import json
+  import os
+
+  I = {}
+  if os.path.isfile("inventory.json"):
+    with open("inventory.json", "r") as f:
+      I = json.load(f)
+
+
   def update(trash=None, time=None, sweeper=None, outfit=None) -> None:
     mem = FastMemWriter()
     try:
       if trash is not None:
+        I["trash"] = trash
         max_trash = int.from_bytes(mem.read(0x9E3710, 1))
         if len(trash) > max_trash:
           raise ValueError(f"Trash list is limited to {max_trash} items.")
@@ -37,36 +47,41 @@ def main():
 
 
       if time is not None:
+        I["time"] = time
         max_time = int.from_bytes(mem.read(0x9E3712, 1))
         if len(time) > max_time:
           raise ValueError(f"Time list is limited to {max_time} items.")
 
-        mem.write(0x009E373C, len(time))
+        mem.write(0x009E373C, len(time).to_bytes(2, byteorder="little"))
         for i, value in enumerate(time, start=1):
           mem.write(0x9E3728 + i, bytes([value, 0x0A]))
 
 
       if outfit is not None:
+        # I["outfit"] = outfit
         mem.write(0x9E3714, bytes.fromhex(outfit))
 
       if sweeper is not None:
+        # I["sweeper"] = sweeper
         mem.write(0x9E374C, bytes.fromhex(sweeper))
 
 
     finally:
       mem.close()
+      with open("inventory.json", "w") as f:
+        json.dump(I, f)
 
 
-  import os
+
   import tkinter as tk
-  from tkinter import ttk, messagebox
+  from tkinter import ttk
   from PIL import Image, ImageTk, ImageOps
 
   BASE_DIR = os.path.dirname(os.path.abspath(__file__))
   INVENTORY_DIR = os.path.join(BASE_DIR, "inventory")
   THUMB_SIZE = (96, 72)
 
-  photos = {}  # Keep references so Tkinter does not discard the images.
+  photos = {} # Keep references so Tkinter does not discard the images.
 
   def image_records(category):
     """Find PNGs recursively; return (display name, path, unlocked)."""
@@ -278,7 +293,7 @@ def main():
       section_frame,
       records,
       choose_sweeper,
-      columns=1,  # vertical items within each horizontal section
+      columns=1, # vertical items within each horizontal section
     )
     picker.pack()
 

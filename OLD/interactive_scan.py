@@ -39,7 +39,7 @@ import numpy as np
 
 HOST = "localhost"
 PORT = 4444
-RAM_SIZE = 128 * 1024 * 1024
+RAM_SIZE = 64 * 1024 * 1024
 SNAP_DIR = "."
 SESSION_FILE = "session_state.json"
 CANDIDATES_FILE = "session_candidates.npy"
