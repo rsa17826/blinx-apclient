@@ -551,20 +551,22 @@ class BlinxGlue:
 
   def new_item(self, index, name, item):
     try:
+      if name in ("level:2-shop", "level:3-shop", "level:4-shop", "level:5-shop", "level:6-shop", "level:7-shop", "level:8-shop"):
+        inventory.TRASH_UNLOCKED["4d"] = True
+
+      if name in ("level:4-shop", "level:5-shop", "level:6-shop", "level:7-shop", "level:8-shop"):
+        inventory.TRASH_UNLOCKED["4f"] = True
+
+      if name in ("level:7-shop", "level:8-shop"):
+        inventory.TRASH_UNLOCKED["54"] = True
+
       match name:
         case "filler:nothing":
           return
 
-        case "level:2-shop" | "level:3-shop" | "level:4-shop" | "level:5-shop" | "level:6-shop" | "level:7-shop" | "level:8-shop":
-          inventory.TRASH_UNLOCKED["4d"] = True
-          return
-
-        case "level:4-shop" | "level:5-shop" | "level:6-shop" | "level:7-shop" | "level:8-shop":
-          inventory.TRASH_UNLOCKED["4f"] = True
-          return
-
-        case "level:7-shop" | "level:8-shop":
-          inventory.TRASH_UNLOCKED["54"] = True
+        case "level:1-shop" | "level:2-shop" | "level:3-shop" | "level:4-shop" | "level:5-shop" | "level:6-shop" | "level:7-shop" | "level:8-shop" | "level:9-shop":
+          # TODO
+          ap_warn("TODO - add shop lock and unlock here")
           return
 
         case "move:fdm":

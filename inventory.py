@@ -13,7 +13,7 @@ SWEEPER_UNLOCKED = {
   "water": False,
 }
 TRASH_UNLOCKED = {
-  "4d": True,
+  "4d": False,
   "4f": False,
   "54": False,
 }
@@ -115,6 +115,9 @@ def main():
           label = f"{relative_folder}/{stem}"
         elif category == "time":
           unlocked = TIME_UNLOCKED.get(stem, False)
+          label = stem
+        elif category == "trash":
+          unlocked = TRASH_UNLOCKED.get(stem, False)
           label = stem
         else:
           unlocked = True
