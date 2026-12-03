@@ -9,6 +9,7 @@ Do the thing you want to observe (start a level, die, finish it, quit to the
 menu) while it runs. Ctrl-C ends early. The first stack argument is
 [esp+4] at entry, which is the first pushed argument for a cdecl call.
 """
+
 import sys, os
 
 sys.path.insert(0, ".")

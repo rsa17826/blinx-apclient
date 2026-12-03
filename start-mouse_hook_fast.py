@@ -183,7 +183,9 @@ def main(_args=None):
         with state_lock:
           if clientConnected:
             import inventory
-            inventory.update(inventory.I['trash'], inventory.I['time'])
+
+            inventory.update(inventory.I["trash"], inventory.I["time"])
+
           print("level loaded")
           state["pitch"], state["yaw"] = storedangle["pitch"], storedangle["yaw"]
           state["dirty"] = True

@@ -32,8 +32,8 @@ import sys, os
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../lib")))
-from fastmem import FastMemWriter  # noqa: E402
-from keystone import Ks, KS_ARCH_X86, KS_MODE_32  # noqa: E402
+from fastmem import FastMemWriter # noqa: E402
+from keystone import Ks, KS_ARCH_X86, KS_MODE_32 # noqa: E402
 
 CAVE_SIZE = 160
 MASK_SIZE = 8
@@ -82,7 +82,7 @@ def main():
     continue_addr = hook_addr + len(original)
 
     test = asm(ks, f"test byte ptr [0x{mask_addr:x}], 0x{1 << mode:x}", cursor)
-    exit_jz = asm(ks, f"jz 0x{EXIT_ADDR:x}", cursor + len(test))  # bit clear: locked
+    exit_jz = asm(ks, f"jz 0x{EXIT_ADDR:x}", cursor + len(test)) # bit clear: locked
     back = asm(ks, f"jmp 0x{continue_addr:x}", cursor + len(test) + len(exit_jz) + len(original))
     stub = test + exit_jz + original + back
 

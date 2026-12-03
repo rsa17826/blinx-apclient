@@ -69,6 +69,7 @@ def main():
         jmp 0x{EPILOGUE_ADDR:x}
     allow:
         jmp 0x{CONTINUE_ADDR:x}
+
     """,
     code_addr,
   )

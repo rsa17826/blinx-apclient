@@ -5,6 +5,7 @@ In the airborne states the game does:
     0xd4cea  test al,1        ; al = player[9]; bit 0 = double jump already used
     0xd4cec  jnz 0xd5020      ; used -> skip
     0xd4cf2  ...checks the jump button, sets bit 0, enters state 1, plays sound 0x203
+
 The hook replaces the test+jnz (8 bytes) with a jump into a cave that does the same
 test, and also skips to 0xd5020 when the flag byte is 0 and esi is the player object.
 A locked double jump behaves exactly like one that was already used.
@@ -64,8 +65,10 @@ def main():
         je skip
     go:
         jmp 0x{CONTINUE_ADDR:x}
+
     skip:
         jmp 0x{SKIP_ADDR:x}
+
     """,
     code_addr,
   )

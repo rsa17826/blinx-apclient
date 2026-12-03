@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
-from fastmem import FastMemWriter  # noqa: E402
+from fastmem import FastMemWriter # noqa: E402
 
 BASE = 0x009E4758
 STRIDE = 0x2C
@@ -37,6 +37,7 @@ def main():
     before = mem.read(BASE - 0x40, 0x40)
     table = mem.read(BASE, COUNT * STRIDE)
     after = mem.read(BASE + COUNT * STRIDE, 0x40)
+
   finally:
     mem.close()
 
