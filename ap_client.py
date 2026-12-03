@@ -39,7 +39,7 @@ import websockets
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
-from fastmem import FastMemWriter # noqa: E402
+from fastmem import FastMemWriter  # noqa: E402
 
 COLORS: dict[str, int] = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36}
 
@@ -170,10 +170,10 @@ class ArchipelagoClient:
     self.slot_info = {}
     self.players = []
     self.slot_data = {}
-    self.item_id_to_name = {} # game -> {id: name}
-    self.location_id_to_name = {} # game -> {id: name}
-    self.location_name_to_id = {} # game -> {name: id}
-    self.received_items = {} # index -> (item name, NetworkItem)
+    self.item_id_to_name = {}  # game -> {id: name}
+    self.location_id_to_name = {}  # game -> {id: name}
+    self.location_name_to_id = {}  # game -> {name: id}
+    self.received_items = {}  # index -> (item name, NetworkItem)
     self.scouted_items = {}
     self.hints = []
     self.last_death_link_time = None
@@ -181,8 +181,8 @@ class ArchipelagoClient:
     self.on_connected = []
     self.on_received_items = []
     self.on_room_update = []
-    self.on_new_item = [] #  called with (index, name, item) once per newly received item
-    self.on_death_link = [] # called with (source, cause)
+    self.on_new_item = []  #  called with (index, name, item) once per newly received item
+    self.on_death_link = []  # called with (source, cause)
 
   def url(self, scheme):
     return f"{scheme}://{self.host}{f':{self.port}' if self.port else ''}"
@@ -317,7 +317,7 @@ class ArchipelagoClient:
     for callback in self.on_connected:
       callback()
 
-    await self.send_status_update(10) # CLIENT_READY
+    await self.send_status_update(10)  # CLIENT_READY
     await self.request_hints()
 
   async def on_connection_refused(self, packet):
@@ -490,16 +490,19 @@ class ArchipelagoClient:
 class BlinxGlue:
   """Connects the AP client to the game's RAM (unlock mask, collect tracker, shop tracker, best times)."""
 
-  def __init__(self, client, mask_addr, collect_addr, shop_addr, poll_seconds):
+  def __init__(self, client, mask_addr, collect_addr, shop_addr, write_deathlink, detect_deathlink, poll_seconds):
     self.client = client
     self.mask_addr = mask_addr
     self.collect_addr = collect_addr
     self.shop_addr = shop_addr
+    self.write_deathlink = write_deathlink
+    self.detect_deathlink = detect_deathlink
     self.poll_seconds = poll_seconds
     self.retryHolderCount = 0
     self.timeHolderCount = 0
     self.moveDbjump = 0
     self.moreTrash = False
+    self.lastDeathVal = 999
     self.mem: FastMemWriter = None
     self.sent_playing = False
     self.announced_levels = set()
@@ -651,7 +654,8 @@ class BlinxGlue:
 
 
   def death_link(self, source, cause):
-    ap_warn(f"DeathLink from {source} received, but killing the player isn't wired to the game yet")
+    ap_log(f"DeathLink from {source} received {cause}")
+    self.mem.write(self.write_deathlink, b"01")
 
   def unlocked_levels(self):
     levels = set()
@@ -720,7 +724,7 @@ class BlinxGlue:
 
     client = self.client
     if client.is_authenticated and not self.sent_playing:
-      await client.send_status_update(20) # CLIENT_PLAYING
+      await client.send_status_update(20)  # CLIENT_PLAYING
       self.sent_playing = True
 
     if not client.is_authenticated:
@@ -728,6 +732,12 @@ class BlinxGlue:
       return
 
     if client.items_synced:
+      self.lastDeathVal
+      newDeathVal = int.from_bytes(self.mem.read(self.detect_deathlink, 1))
+      if newDeathVal > self.lastDeathVal:
+        client.send_death_link(cause=f"{client.name} died")
+
+      self.lastDeathVal = newDeathVal
       levels = self.unlocked_levels()
       # print(levels)
       desired = sum(1 << level_id for level_id in levels)
@@ -892,7 +902,7 @@ async def main_async(args):
   host, port = parse_server(args.server)
   state_path = args.state_file or f"ap_state_{args.name}.json"
   client = ArchipelagoClient(host, port, args.game, args.name, args.password, args.death_link, state_path)
-  glue = BlinxGlue(client, int(args.mask_addr, 0), int(args.collect_addr, 0), int(args.shop_addr, 0), args.poll)
+  glue = BlinxGlue(client, int(args.mask_addr, 0), int(args.collect_addr, 0), int(args.shop_addr, 0), int(args.write_deathlink, 0), int(args.detect_deathlink, 0), args.poll)
 
   # Do not include sys.argv[0] here since parse_args(args=...) parses every item in the list directly
   mouse_hook_args = [args.pitch_addr, args.yaw_addr, f"--sensitivity={args.sensitivity}", f"--rate={args.rate}"]
@@ -914,6 +924,8 @@ def main():
   parser.add_argument("--mask-addr", required=True, help="unlock mask address (install_level_select_gate.py cave)")
   parser.add_argument("--collect-addr", required=True, help="collect bit array address (install_collect_tracker.py cave)")
   parser.add_argument("--shop-addr", required=True, help="shop event ring address (install_shop_tracker.py cave)")
+  parser.add_argument("--write-deathlink", required=True, help="shop event ring address (install_shop_tracker.py cave)")
+  parser.add_argument("--detect-deathlink", required=True, help="shop event ring address (install_shop_tracker.py cave)")
   parser.add_argument("--death-link", action="store_true")
   parser.add_argument("--state-file", default="")
   parser.add_argument("--poll", type=float, default=0.25, help="seconds between game memory polls")

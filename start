@@ -12,7 +12,16 @@ else
 fi
 
 if test -n "${2-}"; then
-  exec ./ap_client.py $PITCH $YAW --server "${1:-"ap.localhost"}" --game blinx --mask-addr $LEVEL_SELECT_GATE_CAVE --collect-addr $COLLECT_TRACKER_CAVE --shop-addr $SHOP_TRACKER_CAVE --name "$2"
+  exec ./ap_client.py $PITCH $YAW \
+    --server "${1:-"ap.localhost"}" \
+    --game blinx \
+    --mask-addr $LEVEL_SELECT_GATE_CAVE \
+    --collect-addr $COLLECT_TRACKER_CAVE \
+    --shop-addr $SHOP_TRACKER_CAVE \
+    --name "$2" \
+    --write-deathlink $WRITE_DEATHLINK \
+    --detect-deathlink $DETECT_DEATHLINK \
+    --death-link
 fi
 
 PITCH=0x00141fb5
