@@ -76,7 +76,7 @@ def asm(ks, code, address):
 
 
 def main():
-  if len(sys.argv) < 3:
+  if len(sys.argv) < 2:
     print(__doc__)
     sys.exit(1)
 
@@ -163,7 +163,7 @@ def main():
   finally:
     mem.close()
 
-  print(f"DeathLink installed ({last_life}). Receive flag at 0x{flag_addr:x}, send counter at 0x{counter_addr:x}.")
+  print(f"DeathLink installed. Receive flag at 0x{flag_addr:x}, send counter at 0x{counter_addr:x}.")
 
 
 if __name__ == "__main__":

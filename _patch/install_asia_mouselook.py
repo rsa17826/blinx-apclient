@@ -67,13 +67,6 @@ FMUL_ABS_PREFIX = bytes.fromhex("d80d")
 TAIL_SIZE = 16
 
 
-def cutscene_check(tail_addr):
-  return f"""
-        cmp dword ptr [0x{CUTSCENE_FLAG_ADDR:x}], 0
-        jne 0x{tail_addr:x}
-    """
-
-
 def build_original_tail(ks, tail_addr, original, return_addr):
   if original[:2] != FMUL_ABS_PREFIX:
     raise RuntimeError(f"Original bytes at hook are not fmul [abs32]: {original.hex()}")
