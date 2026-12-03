@@ -532,6 +532,7 @@ class BlinxGlue:
     if inventory.TIME_UNLOCKED["06"]:
       timeAvail |= 0x40
 
+    inventory.reload()
     self.mem.write(ADDR.TIME_FLAG, timeAvail.to_bytes(2, byteorder="little"))
     # ANCHOR
     self.mem.write_float(ADDR.gold, (99999))

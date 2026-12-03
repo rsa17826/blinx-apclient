@@ -36,9 +36,8 @@ PITCH_MAX = 1.5
 
 # When the byte at RESET_WATCH_ADDR changes to RESET_WATCH_VALUE, the view is reset to pitch 0 / yaw 0.
 # 89 is when in level
-RESET_WATCH_ADDR = 0xF0C45B8A
-# 0xf0c4a864
-RESET_WATCH_VALUE = 0x89
+RESET_WATCH_ADDR = 0x00509728
+RESET_WATCH_VALUE = 0x09
 # 50987c
 
 
@@ -79,7 +78,6 @@ fdm = True
 
 
 def main(_args=None):
-  enterPressed = False
   parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
   parser.add_argument("pitch_addr", help="hex address of pitch_value scratch float")
   parser.add_argument("yaw_addr", help="hex address of yaw_value scratch float")
@@ -181,10 +179,12 @@ def main(_args=None):
     while not stop_event.wait(interval):
       watch = writer.read(RESET_WATCH_ADDR, 1)[0]
       # print(watch, RESET_WATCH_VALUE)
-      nonlocal enterPressed
-      if watch == RESET_WATCH_VALUE and (last_watch != RESET_WATCH_VALUE or enterPressed):
+      if watch == RESET_WATCH_VALUE and (last_watch != RESET_WATCH_VALUE):
         with state_lock:
-          print(f"level {"could've " if enterPressed else ''}loaded")
+          if clientConnected:
+            import inventory
+            inventory.update(inventory.I['trash'], inventory.I['time'])
+          print("level loaded")
           state["pitch"], state["yaw"] = storedangle["pitch"], storedangle["yaw"]
           state["dirty"] = True
 
@@ -321,8 +321,6 @@ def main(_args=None):
               gamepad.syn()
               block = True
             elif code == km.KEY_ENTER:
-              nonlocal enterPressed
-              enterPressed = True
               gamepad.write(km.EV_KEY, km.BTN_START, 1 if pressed else 0)
               gamepad.syn()
               block = True

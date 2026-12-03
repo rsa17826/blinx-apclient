@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-import sys, os
+import sys, os, threading
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
 from fastmem import FastMemWriter
@@ -21,57 +21,66 @@ TIME_UNLOCKED = {
 }
 
 
+_reload_requested = threading.Event()
+
+
+def reload():
+  """Rebuild the image pickers. Safe to call from any thread, before or after main() starts."""
+  _reload_requested.set()
+
+
+import json
+
+I = {}
+if os.path.isfile("inventory.json"):
+  with open("inventory.json", "r") as f:
+    I = json.load(f)
+
+
+def update(trash=None, time=None, sweeper=None, outfit=None) -> None:
+  mem = FastMemWriter()
+  try:
+    if trash is not None:
+      I["trash"] = trash
+      max_trash = int.from_bytes(mem.read(0x9E3710, 1))
+      if len(trash) > max_trash:
+        raise ValueError(f"Trash list is limited to {max_trash} items.")
+
+      print(trash, len(trash), (len(trash)).to_bytes(2, byteorder="little"))
+      mem.write(0x009E374D, (len(trash)).to_bytes(2, byteorder="little"))
+      for i, value in enumerate(trash[::-1], start=1):
+        mem.write(0x009E374D + i, bytes([value]))
+
+
+    if time is not None:
+      I["time"] = time
+      max_time = int.from_bytes(mem.read(0x9E3712, 1))
+      if len(time) > max_time:
+        raise ValueError(f"Time list is limited to {max_time} items.")
+
+      mem.write(0x009E373C, len(time).to_bytes(2, byteorder="little"))
+      for i, value in enumerate(time, start=1):
+        mem.write(0x009E3728 + ((i - 1) * 2), bytes([value, 0x0A]))
+
+
+    if outfit is not None:
+      # I["outfit"] = outfit
+      mem.write(0x9E3714, bytes.fromhex(outfit))
+
+    if sweeper is not None:
+      # I["sweeper"] = sweeper
+      mem.write(0x9E374C, bytes.fromhex(sweeper))
+
+
+  finally:
+    mem.close()
+    with open("inventory.json", "w") as f:
+      json.dump(I, f)
+
+
+
 def main():
-  import json
   import os
-
-  I = {}
-  if os.path.isfile("inventory.json"):
-    with open("inventory.json", "r") as f:
-      I = json.load(f)
-
-
-  def update(trash=None, time=None, sweeper=None, outfit=None) -> None:
-    mem = FastMemWriter()
-    try:
-      if trash is not None:
-        I["trash"] = trash
-        max_trash = int.from_bytes(mem.read(0x9E3710, 1))
-        if len(trash) > max_trash:
-          raise ValueError(f"Trash list is limited to {max_trash} items.")
-
-        print(trash, len(trash), (len(trash)).to_bytes(2, byteorder="little"))
-        mem.write(0x009E374D, (len(trash)).to_bytes(2, byteorder="little"))
-        for i, value in enumerate(trash[::-1], start=1):
-          mem.write(0x009E374D + i, bytes([value]))
-
-
-      if time is not None:
-        I["time"] = time
-        max_time = int.from_bytes(mem.read(0x9E3712, 1))
-        if len(time) > max_time:
-          raise ValueError(f"Time list is limited to {max_time} items.")
-
-        mem.write(0x009E373C, len(time).to_bytes(2, byteorder="little"))
-        for i, value in enumerate(time, start=1):
-          mem.write(0x9E3728 + i, bytes([value, 0x0A]))
-
-
-      if outfit is not None:
-        # I["outfit"] = outfit
-        mem.write(0x9E3714, bytes.fromhex(outfit))
-
-      if sweeper is not None:
-        # I["sweeper"] = sweeper
-        mem.write(0x9E374C, bytes.fromhex(sweeper))
-
-
-    finally:
-      mem.close()
-      with open("inventory.json", "w") as f:
-        json.dump(I, f)
-
-
 
   import tkinter as tk
   from tkinter import ttk
@@ -277,25 +286,9 @@ def main():
   notebook.add(sweeper_tab, text="Sweeper")
   sweeper_var = tk.StringVar()
 
-  sweeper_records = image_records("sweeper")
-  sweeper_sections = {}
-
-  for label, path, unlocked in sweeper_records:
-    section = label.split("/", 1)[0]
-    sweeper_sections.setdefault(section, []).append((label, path, unlocked))
-
   selected_sweeper = ttk.Label(sweeper_tab, text="Select an unlocked sweeper")
-  for column, (section, records) in enumerate(sorted(sweeper_sections.items())):
-    section_frame = ttk.LabelFrame(sweeper_tab, text=section, padding=6)
-    section_frame.grid(row=0, column=column, padx=6, pady=6, sticky="n")
-
-    picker = populate_image_picker(
-      section_frame,
-      records,
-      choose_sweeper,
-      columns=1, # vertical items within each horizontal section
-    )
-    picker.pack()
+  sweeper_body = ttk.Frame(sweeper_tab) # rebuilt by reload_images()
+  sweeper_body.pack(anchor="w")
 
   # Outfit selection
   outfit_tab = ttk.Frame(notebook, padding=8)
@@ -304,7 +297,8 @@ def main():
 
   selected_outfit = ttk.Label(outfit_tab, text="Select an outfit")
   selected_outfit.pack(anchor="w")
-  populate_image_picker(outfit_tab, image_records("outfit"), choose_outfit).pack(anchor="w")
+  outfit_body = ttk.Frame(outfit_tab) # rebuilt by reload_images()
+  outfit_body.pack(anchor="w")
 
   # Ordered, duplicate-friendly trash list
   trash_tab = ttk.Frame(notebook, padding=8)
@@ -312,13 +306,8 @@ def main():
   trash_list = tk.Listbox(trash_tab, height=8, exportselection=False)
   trash_list.grid(row=0, column=1, rowspan=2, padx=8, pady=4)
 
-  trash_picker = populate_image_picker(
-    trash_tab,
-    image_records("trash"),
-    lambda value: on_trash_add(value),
-    columns=3,
-  )
-  trash_picker.grid(row=0, column=0, sticky="nw")
+  trash_body = ttk.Frame(trash_tab) # rebuilt by reload_images()
+  trash_body.grid(row=0, column=0, sticky="nw")
 
   trash_controls = ttk.Frame(trash_tab)
   trash_controls.grid(row=1, column=1, sticky="n")
@@ -332,12 +321,8 @@ def main():
   time_list = tk.Listbox(time_tab, height=8, exportselection=False)
   time_list.grid(row=0, column=1, rowspan=2, padx=8, pady=4)
 
-  time_picker = populate_image_picker(
-    time_tab,
-    image_records("time"),
-    lambda value: on_time_add(value),
-  )
-  time_picker.grid(row=0, column=0, sticky="nw")
+  time_body = ttk.Frame(time_tab) # rebuilt by reload_images()
+  time_body.grid(row=0, column=0, sticky="nw")
 
   time_controls = ttk.Frame(time_tab)
   time_controls.grid(row=1, column=1, sticky="n")
@@ -345,7 +330,61 @@ def main():
   ttk.Button(time_controls, text="↓", command=lambda: on_time_move(1)).pack()
   ttk.Button(time_controls, text="Remove", command=on_time_remove).pack()
   status_var = tk.StringVar(value="Click an image to select or add it.")
-  ttk.Label(root, textvariable=status_var).pack(anchor="w", padx=8)
+  status_bar = ttk.Frame(root)
+  status_bar.pack(fill="x", padx=8, pady=(0, 4))
+  ttk.Label(status_bar, textvariable=status_var).pack(side="left")
+
+  def reload_images():
+    """Re-scan the inventory folder and rebuild every picker. Lists are untouched."""
+    for body in (sweeper_body, outfit_body, trash_body, time_body):
+      for child in body.winfo_children():
+        child.destroy()
+
+
+    photos.clear()
+
+    sweeper_sections = {}
+    for label, path, unlocked in image_records("sweeper"):
+      section = label.split("/", 1)[0]
+      sweeper_sections.setdefault(section, []).append((label, path, unlocked))
+
+    for column, (section, records) in enumerate(sorted(sweeper_sections.items())):
+      section_frame = ttk.LabelFrame(sweeper_body, text=section, padding=6)
+      section_frame.grid(row=0, column=column, padx=6, pady=6, sticky="n")
+      populate_image_picker(
+        section_frame,
+        records,
+        choose_sweeper,
+        columns=1, # vertical items within each horizontal section
+      ).pack()
+
+    populate_image_picker(outfit_body, image_records("outfit"), choose_outfit).pack(anchor="w")
+    populate_image_picker(trash_body, image_records("trash"), on_trash_add, columns=3).pack(anchor="nw")
+    populate_image_picker(time_body, image_records("time"), on_time_add).pack(anchor="nw")
+    status_var.set("Images reloaded.")
+
+  def load_list(listbox, saved_values, category):
+    """Fill a listbox from saved byte values, using the image labels as display text."""
+    label_by_value = {byte_value(label): label for label, _, _ in image_records(category)}
+    for value in saved_values:
+      listbox.insert(tk.END, label_by_value[value])
+
+
+  reload_images()
+  # inventory.json may not exist yet on first run, so missing lists start empty.
+  load_list(trash_list, I.get("trash", []), "trash")
+  load_list(time_list, I.get("time", []), "time")
+  status_var.set("Click an image to select or add it.")
+
+  def poll_reload_requests():
+    # reload() may be called from another thread; Tk widgets are only touched here.
+    if _reload_requested.is_set():
+      _reload_requested.clear()
+      reload_images()
+
+    root.after(100, poll_reload_requests)
+
+  poll_reload_requests()
   try:
     root.mainloop()
 
