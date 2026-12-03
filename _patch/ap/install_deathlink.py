@@ -10,6 +10,7 @@ How the game loses a life (from the dumps): in the death case at 0xd679e it does
     push (int16)[0x4eaa7e] + 0x3c   ; the argument (esi = 0x4eaa20 there)
     call 0xc2910                    ; the lose-life rewind (sets time-control request 4)
     add esp, 4
+
 The decrement is in the caller, not in 0xc2910, so a received death has to do it too.
 
 Send hook: the `dec` at 0xd679e (only reached when mode != 6). The stub does
@@ -40,8 +41,8 @@ import sys, os
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../lib")))
-from fastmem import FastMemWriter # noqa: E402
-from keystone import Ks, KS_ARCH_X86, KS_MODE_32 # noqa: E402
+from fastmem import FastMemWriter  # noqa: E402
+from keystone import Ks, KS_ARCH_X86, KS_MODE_32  # noqa: E402
 
 CAVE_SIZE = 128
 HEADER_SIZE = 16
@@ -61,7 +62,7 @@ SEND_CONTINUE_ADDR = 0x000D67A4
 SEND_CONTINUE_EXPECTED = bytes.fromhex("790a")  # jns rewind
 # game over call, jmp exit, then the arg setup and the call to 0xc2910 this patch copies
 DEATH_CODE_ADDR = 0x000D67A6
-DEATH_CODE_EXPECTED = bytes.fromhex("e8a5bcfcff" "e9410a0000" "0fbf4e5e83c13c51e853c1feff")
+DEATH_CODE_EXPECTED = bytes.fromhex("e8a5bcfcffe9410a00000fbf4e5e83c13c51e853c1feff")
 
 RECV_HOOK_ADDR = 0x000AAA73
 RECV_ORIGINAL = bytes.fromhex("e8f8baffff")  # call 0xa6570
@@ -80,9 +81,6 @@ def main():
     sys.exit(1)
 
   cave = int(sys.argv[1], 16)
-  last_life = sys.argv[2]
-  if last_life not in ("gameover", "ignore"):
-    raise RuntimeError(f"last life behavior must be gameover or ignore, got {last_life!r}")
 
   flag_addr = cave + FLAG_OFFSET
   counter_addr = cave + COUNTER_OFFSET
@@ -96,19 +94,12 @@ def main():
 
   # receive stub
   recv_addr = send_addr + len(send_stub)
-  if last_life == "gameover":
-    lives_check = f"""
-        dec dword ptr [0x{LIVES_ADDR:x}]
-        js game_over"""
-    game_over_block = f"""
-    game_over:
-        call 0x{GAME_OVER_FN:x}"""
-  else:
-    lives_check = f"""
-        cmp dword ptr [0x{LIVES_ADDR:x}], 0
-        jle normal
-        dec dword ptr [0x{LIVES_ADDR:x}]"""
-    game_over_block = ""
+  lives_check = f"""
+      dec dword ptr [0x{LIVES_ADDR:x}]
+      js game_over"""
+  game_over_block = f"""
+  game_over:
+      call 0x{GAME_OVER_FN:x}"""
 
   recv_stub = asm(
     ks,
@@ -127,6 +118,7 @@ def main():
     normal:
         call 0x{TIME_CONTROL_FN:x}
         jmp 0x{RECV_CONTINUE_ADDR:x}
+
     """,
     recv_addr,
   )
@@ -138,6 +130,7 @@ def main():
   send_hook = asm(ks, f"jmp 0x{send_addr:x}", SEND_HOOK_ADDR)
   if len(send_hook) > len(SEND_ORIGINAL):
     raise RuntimeError(f"send hook is {len(send_hook)} bytes, original is only {len(SEND_ORIGINAL)}")
+
   send_hook += b"\x90" * (len(SEND_ORIGINAL) - len(send_hook))
 
   recv_hook = asm(ks, f"jmp 0x{recv_addr:x}", RECV_HOOK_ADDR)
@@ -157,6 +150,7 @@ def main():
       current = mem.read(addr, len(expected))
       if current != expected:
         raise RuntimeError(f"{name}: unexpected bytes at 0x{addr:x}: {current.hex()} (already patched? load the savestate)")
+
 
     if mem.read(cave, CAVE_SIZE) != bytes(CAVE_SIZE):
       raise RuntimeError(f"Cave at 0x{cave:x} is not {CAVE_SIZE} zero bytes")

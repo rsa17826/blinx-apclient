@@ -35,6 +35,6 @@ echo -e '\e[36m./_patch/ap/disable_dbjump_aim_cancel.py\e[0m'
 ./_patch/ap/disable_dbjump_aim_cancel.py
 echo -e '\e[36m./_patch/ap/install_time_control_gate.py $TIME_CAVE 0\e[0m'
 ./_patch/ap/install_time_control_gate.py $TIME_CAVE 0
-echo -e '\e[36m./_patch/ap/install_deathlink.py $DEATHLINK_CAVE gameover\e[0m'
-./_patch/ap/install_deathlink.py $DEATHLINK_CAVE gameover
+echo -e '\e[36m./_patch/ap/install_deathlink.py $DEATHLINK_CAVE\e[0m'
+./_patch/ap/install_deathlink.py $DEATHLINK_CAVE
 echo -e "\e[36mSUCCESS!!!!!!!!\e[0m"
