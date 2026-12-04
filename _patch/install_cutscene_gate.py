@@ -26,16 +26,16 @@ import sys, os
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../lib")))
-from fastmem import FastMemWriter  # noqa: E402
-from keystone import Ks, KS_ARCH_X86, KS_MODE_32  # noqa: E402
+from fastmem import FastMemWriter # noqa: E402
+from keystone import Ks, KS_ARCH_X86, KS_MODE_32 # noqa: E402
 
 HOOK_ADDR = 0x00020375
 HOOK_LEN = 6
-ORIGINAL = bytes.fromhex("0f8c85100000")  # jl 0x21400
+ORIGINAL = bytes.fromhex("0f8c85100000") # jl 0x21400
 CMP_ADDR = 0x00020373
-CMP_EXPECTED = bytes.fromhex("3bd0")  # cmp edx, eax
+CMP_EXPECTED = bytes.fromhex("3bd0") # cmp edx, eax
 CONTINUE_ADDR = 0x0002037B
-CONTINUE_EXPECTED = bytes.fromhex("53e85fe9ffff")  # push ebx ; call 0x1ece0
+CONTINUE_EXPECTED = bytes.fromhex("53e85fe9ffff") # push ebx ; call 0x1ece0
 SKIP_ADDR = 0x00021400
 STATE_LIMIT = 0x20
 CAVE_SIZE = 64
@@ -60,7 +60,6 @@ def main():
         jl 0x{SKIP_ADDR:x}
         cmp edx, 0x{STATE_LIMIT:x}
         jae skip
-        jnc skip
     skip:
         jmp 0x{SKIP_ADDR:x}
 

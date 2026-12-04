@@ -39,6 +39,6 @@ echo -e '\e[36m./_patch/ap/install_deathlink.py $DEATHLINK_CAVE\e[0m'
 ./_patch/ap/install_deathlink.py $DEATHLINK_CAVE
 echo -e '\e[36m./_patch/install_cutscene_gate.py $CUTSCENE_GATE\e[0m'
 ./_patch/install_cutscene_gate.py $CUTSCENE_GATE
-echo -e '\e[36m./_patch/install_movement_lock_gate.py $MOVEMENT_LOCK_GATE\e[0m'
-./_patch/install_movement_lock_gate.py $MOVEMENT_LOCK_GATE
+echo -e '\e[36m./_patch/install_lock_reader_bypass.py $MOVEMENT_LOCK_GATE\e[0m'
+./_patch/install_lock_reader_bypass.py $MOVEMENT_LOCK_GATE
 echo -e "\e[36mSUCCESS!!!!!!!!\e[0m"

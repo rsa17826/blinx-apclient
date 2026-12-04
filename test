@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
-
+pid=0
+a() {
+  kill "$pid"
+  wait "$pid" 2>/dev/null
+  exit 0
+}
+trap exit a
 while :; do
   sleep .01
   ./start '' nyix &
