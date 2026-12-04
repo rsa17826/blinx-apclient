@@ -145,7 +145,10 @@ def main(_args=None):
 
     # When no movement keys are held, center the analog stick completely (0, 0)
     # This frees up the stick so menus work normally.
+    # free player movement
     writer.write(0x9DF000, b"00")
+    # allow recording to start
+    writer.write(0x509d24, b"00")
     if side == 0 and fwd == 0:
       # writer.write_float(heading_addr, 0.0)
       gamepad.write(km.EV_ABS, km.ABS_X, 0)
