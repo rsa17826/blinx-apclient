@@ -82,7 +82,7 @@ def main(_args=None):
   parser.add_argument("pitch_addr", help="hex address of pitch_value scratch float")
   parser.add_argument("yaw_addr", help="hex address of yaw_value scratch float")
   parser.add_argument("--sensitivity", type=float, default=0.003, help="radians per raw mouse-delta unit")
-  parser.add_argument("--rate", type=float, default=120.0, help="max write flush rate in Hz")
+  parser.add_argument("--rate", type=float, default=30.0, help="max write flush rate in Hz")
   parser.add_argument("--invert-y", action="store_true")
   args = parser.parse_args(args=_args)
   paused = True

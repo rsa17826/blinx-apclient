@@ -956,13 +956,13 @@ def main():
   parser.add_argument("--detect-deathlink", required=True, help="shop event ring address (install_shop_tracker.py cave)")
   parser.add_argument("--death-link", action="store_true")
   parser.add_argument("--state-file", default="")
-  parser.add_argument("--poll", type=float, default=0.25, help="seconds between game memory polls")
+  parser.add_argument("--poll", type=float, default=1, help="seconds between game memory polls")
 
   # Add these missing arguments so ap_client.py doesn't throw unrecognized arguments error:
   parser.add_argument("pitch_addr", help="hex address of pitch_value scratch float")
   parser.add_argument("yaw_addr", help="hex address of yaw_value scratch float")
   parser.add_argument("--sensitivity", type=float, default=0.003, help="radians per raw mouse-delta unit")
-  parser.add_argument("--rate", type=float, default=120.0, help="max write flush rate in Hz")
+  parser.add_argument("--rate", type=float, default=30.0, help="max write flush rate in Hz")
   parser.add_argument("--invert-y", action="store_true")
 
   args = parser.parse_args()
