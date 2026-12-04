@@ -735,7 +735,7 @@ class BlinxGlue:
       self.lastDeathVal
       newDeathVal = int.from_bytes(self.mem.read(self.detect_deathlink, 1))
       if newDeathVal > self.lastDeathVal:
-        client.send_death_link(cause=f"{client.name} died")
+        await client.send_death_link(cause=f"{client.name} died")
 
       self.lastDeathVal = newDeathVal
       levels = self.unlocked_levels()

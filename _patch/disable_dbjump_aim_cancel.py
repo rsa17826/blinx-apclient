@@ -21,7 +21,7 @@ Needs the ORIGINAL bytes: load a savestate from before this patch.
 import sys, os
 
 sys.path.insert(0, ".")
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../lib")))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../lib")))
 from fastmem import FastMemWriter # noqa: E402
 
 CONTEXT_ADDR = 0x000D4D3D

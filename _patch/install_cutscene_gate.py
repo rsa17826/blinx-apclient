@@ -39,7 +39,6 @@ CONTINUE_EXPECTED = bytes.fromhex("53e85fe9ffff")  # push ebx ; call 0x1ece0
 SKIP_ADDR = 0x00021400
 STATE_LIMIT = 0x20
 CAVE_SIZE = 64
-MASK_SIZE = 8
 
 
 def asm(ks, code, address):
@@ -48,17 +47,11 @@ def asm(ks, code, address):
 
 
 def main():
-  if len(sys.argv) < 3:
+  if len(sys.argv) < 2:
     print(__doc__)
     sys.exit(1)
 
   cave = int(sys.argv[1], 16)
-  mask = int(sys.argv[2], 16)
-  if not 0 <= mask < 1 << 32:
-    raise RuntimeError("initial mask must fit in 32 bits")
-
-  mask_addr = cave
-  code_addr = cave + MASK_SIZE
 
   ks = Ks(KS_ARCH_X86, KS_MODE_32)
   stub = asm(
@@ -67,19 +60,17 @@ def main():
         jl 0x{SKIP_ADDR:x}
         cmp edx, 0x{STATE_LIMIT:x}
         jae skip
-        bt dword ptr [0x{mask_addr:x}], edx
         jnc skip
-        jmp 0x{CONTINUE_ADDR:x}
     skip:
         jmp 0x{SKIP_ADDR:x}
 
     """,
-    code_addr,
+    cave,
   )
-  if MASK_SIZE + len(stub) > CAVE_SIZE:
+  if len(stub) > CAVE_SIZE:
     raise RuntimeError(f"Stub too large: {len(stub)} bytes")
 
-  hook = asm(ks, f"jmp 0x{code_addr:x}", HOOK_ADDR)
+  hook = asm(ks, f"jmp 0x{cave:x}", HOOK_ADDR)
   if len(hook) > HOOK_LEN:
     raise RuntimeError(f"Expected at most a {HOOK_LEN}-byte jmp, got {len(hook)}")
 
@@ -102,14 +93,13 @@ def main():
     if mem.read(cave, CAVE_SIZE) != bytes(CAVE_SIZE):
       raise RuntimeError(f"Cave at 0x{cave:x} is not {CAVE_SIZE} zero bytes")
 
-    mem.write_verified(mask_addr, mask.to_bytes(MASK_SIZE, "little"), "state mask")
-    mem.write_verified(code_addr, stub, "stub")
+    mem.write_verified(cave, stub, "stub")
     mem.write_verified(HOOK_ADDR, hook, "hook")
 
   finally:
     mem.close()
 
-  print(f"Cutscene gate installed. Mask at 0x{mask_addr:x} (bit i = cutscene state i may start).")
+  print("Cutscene gate installed.")
 
 
 if __name__ == "__main__":
