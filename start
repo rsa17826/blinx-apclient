@@ -24,6 +24,4 @@ if test -n "${2-}"; then
     --death-link
 fi
 
-PITCH=0x00141fb5
-YAW=0x00141fb9
 exec python start-mouse_hook_fast.py $PITCH $YAW

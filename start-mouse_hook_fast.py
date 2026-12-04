@@ -184,14 +184,13 @@ def main(_args=None):
           if clientConnected:
             import inventory
 
-            inventory.update(inventory.I["trash"], inventory.I["time"])
+            inventory.update(inventory.I.get("trash", None), inventory.I.get("time", None))
 
           print("level loaded")
           state["pitch"], state["yaw"] = storedangle["pitch"], storedangle["yaw"]
           state["dirty"] = True
 
 
-      enterPressed = False
       last_watch = watch
 
       with state_lock:

@@ -39,7 +39,7 @@ import websockets
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
-from fastmem import FastMemWriter  # noqa: E402
+from fastmem import FastMemWriter # noqa: E402
 
 COLORS: dict[str, int] = {"red": 31, "green": 32, "yellow": 33, "blue": 34, "magenta": 35, "cyan": 36}
 
@@ -170,10 +170,10 @@ class ArchipelagoClient:
     self.slot_info = {}
     self.players = []
     self.slot_data = {}
-    self.item_id_to_name = {}  # game -> {id: name}
-    self.location_id_to_name = {}  # game -> {id: name}
-    self.location_name_to_id = {}  # game -> {name: id}
-    self.received_items = {}  # index -> (item name, NetworkItem)
+    self.item_id_to_name = {} # game -> {id: name}
+    self.location_id_to_name = {} # game -> {id: name}
+    self.location_name_to_id = {} # game -> {name: id}
+    self.received_items = {} # index -> (item name, NetworkItem)
     self.scouted_items = {}
     self.hints = []
     self.last_death_link_time = None
@@ -181,8 +181,8 @@ class ArchipelagoClient:
     self.on_connected = []
     self.on_received_items = []
     self.on_room_update = []
-    self.on_new_item = []  #  called with (index, name, item) once per newly received item
-    self.on_death_link = []  # called with (source, cause)
+    self.on_new_item = [] #  called with (index, name, item) once per newly received item
+    self.on_death_link = [] # called with (source, cause)
 
   def url(self, scheme):
     return f"{scheme}://{self.host}{f':{self.port}' if self.port else ''}"
@@ -317,7 +317,7 @@ class ArchipelagoClient:
     for callback in self.on_connected:
       callback()
 
-    await self.send_status_update(10)  # CLIENT_READY
+    await self.send_status_update(10) # CLIENT_READY
     await self.request_hints()
 
   async def on_connection_refused(self, packet):
@@ -683,7 +683,6 @@ class BlinxGlue:
 
     try:
       self.mem = FastMemWriter()
-      self.shop_seen = int.from_bytes(self.mem.read(self.shop_addr, 4), "little")
 
     except Exception as err:
       if time.time() - self.last_game_warning > 10:
@@ -705,26 +704,55 @@ class BlinxGlue:
       await asyncio.sleep(self.poll_seconds)
 
 
+  def hook_target(self, addr, opcode):
+    b = self.mem.read(addr, 5)
+    if b[0] != opcode:
+      return None
+
+    rel = int.from_bytes(b[1:], "little", signed=True)
+    return (addr + 5 + rel) & 0xFFFFFFFF
+
+  def patches_installed(self):
+    # collect: `call cave+24` at 0xc3a40, shop: `jmp cave+36` at 0xe4ec0
+    return self.hook_target(0xC3A40, 0xE8) == self.collect_addr + 24 and self.hook_target(0xE4EC0, 0xE9) == self.shop_addr + 36
+
   async def poll(self):
     mem = self.ensure_game()
     if mem is None:
       return
 
     try:
-      current_mask = int.from_bytes(mem.read(self.mask_addr, 8), "little")
-      collected = mem.read(self.collect_addr, COLLECT_ARRAY_BYTES)
-      shop_header = mem.read(self.shop_addr, 4 + SHOP_RING_WORDS * 2)
-      map_screen = int.from_bytes(mem.read(ADDR.lastMapScreen, 4), "little")
-      best_times = mem.read(BEST_TIME_BASE, BEST_TIME_COUNT * BEST_TIME_STRIDE)
+      installed = self.patches_installed()
 
     except Exception as err:
       ap_warn(f"game memory read failed ({err}); will reattach")
       self.close_game()
       return
 
+    if not installed:
+      print("asdasasd")
+      self.shop_seen = None
+      if time.time() - self.last_game_warning > 10:
+        ap_warn("tracker patches not installed (game restarted?); run install_collect_tracker.py and install_shop_tracker.py")
+        self.last_game_warning = time.time()
+
+      return
+
+    try:
+      current_mask = int.from_bytes(self.mem.read(self.mask_addr, 8), "little")
+      collected = self.mem.read(self.collect_addr, COLLECT_ARRAY_BYTES)
+      shop_header = self.mem.read(self.shop_addr, 4 + SHOP_RING_WORDS * 2)
+      map_screen = int.from_bytes(self.mem.read(ADDR.lastMapScreen, 4), "little")
+      best_times = self.mem.read(BEST_TIME_BASE, BEST_TIME_COUNT * BEST_TIME_STRIDE)
+
+    except Exception as err:
+      ap_warn(f"game memory read failed ({err}); will reattach1")
+      self.close_game()
+      return
+
     client = self.client
     if client.is_authenticated and not self.sent_playing:
-      await client.send_status_update(20)  # CLIENT_PLAYING
+      await client.send_status_update(20) # CLIENT_PLAYING
       self.sent_playing = True
 
     if not client.is_authenticated:
@@ -742,7 +770,7 @@ class BlinxGlue:
       # print(levels)
       desired = sum(1 << level_id for level_id in levels)
       if current_mask != desired:
-        mem.write_verified(self.mask_addr, desired.to_bytes(8, "little"), "unlock mask")
+        self.mem.write_verified(self.mask_addr, desired.to_bytes(8, "little"), "unlock mask")
 
       for level_id in sorted(levels - self.announced_levels):
         ap_log(f"Level unlocked: {paint(LEVEL_LABELS.get(level_id, str(level_id)), 'green')}")

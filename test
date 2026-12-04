@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+while :; do
+  sleep .01
+  ./start '' nyix &
+  pid=$!
+
+  read -r _ || break
+  kill "$pid"
+  wait "$pid" 2>/dev/null
+done
