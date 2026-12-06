@@ -760,7 +760,6 @@ class BlinxGlue:
       return
 
     if client.items_synced:
-      self.lastDeathVal
       newDeathVal = int.from_bytes(self.mem.read(self.detect_deathlink, 1))
       if newDeathVal > self.lastDeathVal:
         await client.send_death_link(cause=f"{client.name} died")

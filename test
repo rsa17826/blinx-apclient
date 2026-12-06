@@ -8,6 +8,7 @@ a() {
 trap exit a
 while :; do
   sleep .01
+  rm ap_state_nyix.json
   ./start '' nyix &
   pid=$!
 
