@@ -397,7 +397,12 @@ class ArchipelagoClient:
     return text
 
   async def on_print_json(self, packet):
-    ap_log("".join(self.format_part(part) for part in packet["data"]))
+    msg = "".join(self.format_part(part) for part in packet["data"])
+    if "RESTART THE CLIENT NOW:" in msg:
+      time.sleep(1)
+      os._exit(0)
+
+    ap_log(msg)
 
   async def send_location_checks(self, location_ids):
     if not self.is_authenticated:
@@ -924,7 +929,7 @@ import inventory
 
 async def main_async(args):
 
-  start_mouse_hook_fast.clientConnected = True
+  start_mouse_hook_fast.clientConnected = False
   start_mouse_hook_fast.fdm = False
   host, port = parse_server(args.server)
   state_path = args.state_file or f"ap_state_{args.name}.json"

@@ -5,14 +5,29 @@ a() {
   wait "$pid" 2>/dev/null
   exit 0
 }
-trap exit a
+trap a exit
 while :; do
   sleep .01
   rm ap_state_nyix.json
   ./start '' nyix &
   pid=$!
 
-  read -r _ || break
+  read -r _ <&0 &
+    read_pid=$!
+
+    wait -n -p done_pid "$pid" "$read_pid"
+
+    if [[ $done_pid == "$read_pid" ]]; then
+      # Input arrived first; stop the child.
+      kill "$pid" 2>/dev/null
+      wait "$pid" 2>/dev/null
+    else
+      # Child exited first; stop the background read.
+      kill "$read_pid" 2>/dev/null
+      wait "$read_pid" 2>/dev/null
+      sleep 3
+    fi
+
   kill "$pid"
   wait "$pid" 2>/dev/null
 done

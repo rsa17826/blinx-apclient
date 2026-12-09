@@ -36,10 +36,13 @@ PITCH_MAX = 1.5
 
 # When the byte at RESET_WATCH_ADDR changes to RESET_WATCH_VALUE, the view is reset to pitch 0 / yaw 0.
 # 89 is when in level
-RESET_WATCH_ADDR = 0x00509728
-RESET_WATCH_VALUE = 0x09
-# 50987c
+IS_RESTARTING_LEVEL_WATCH_ADDR = 0x00509728
+IS_RESTARTING_LEVEL_WATCH_VALUE = 0x09
+IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987c
+IS_ENTERING_LEVEL_WATCH_VALUE = 0x89
 
+MAP_LEVEL=0xf0a8102c
+MAP_SCREEN=0x009e70fc
 
 class GamepadClient:
   """Grabs the virtual Xbox gamepad already created by plug_controller.py and
@@ -181,11 +184,14 @@ def main(_args=None):
 
   def flush_loop():
     interval = 1.0 / args.rate
-    last_watch = writer.read(RESET_WATCH_ADDR, 1)[0]
+    is_restarting_level_last_watch = writer.read(IS_RESTARTING_LEVEL_WATCH_ADDR, 1)[0]
+    is_entering_level_last_watch = writer.read(IS_ENTERING_LEVEL_WATCH_ADDR, 1)[0]
     while not stop_event.wait(interval):
-      watch = writer.read(RESET_WATCH_ADDR, 1)[0]
+      is_restarting_level_watch = writer.read(IS_RESTARTING_LEVEL_WATCH_ADDR, 1)[0]
+      is_entering_level_watch = writer.read(IS_ENTERING_LEVEL_WATCH_ADDR, 1)[0]
       # print(watch, RESET_WATCH_VALUE)
-      if watch == RESET_WATCH_VALUE and (last_watch != RESET_WATCH_VALUE):
+      if is_restarting_level_watch == IS_RESTARTING_LEVEL_WATCH_VALUE and (is_restarting_level_last_watch != IS_RESTARTING_LEVEL_WATCH_VALUE) or \
+        is_entering_level_watch == IS_ENTERING_LEVEL_WATCH_VALUE and (is_entering_level_last_watch != IS_ENTERING_LEVEL_WATCH_VALUE):
         with state_lock:
           if clientConnected:
             import inventory
@@ -193,11 +199,14 @@ def main(_args=None):
             inventory.update(inventory.I.get("trash", None), inventory.I.get("time", None))
 
           print("level loaded")
+          level_id=f"{writer.read(MAP_SCREEN, 1)[0]}-{writer.read(MAP_LEVEL, 1)[0]}"
+          print(level_id, "level_idlevel_idlevel_id")
           state["pitch"], state["yaw"] = storedangle["pitch"], storedangle["yaw"]
           state["dirty"] = True
 
 
-      last_watch = watch
+      is_restarting_level_last_watch = is_restarting_level_watch
+      is_entering_level_last_watch = is_entering_level_watch
 
       with state_lock:
         if not state["dirty"]:
