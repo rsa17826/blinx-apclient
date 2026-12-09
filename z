@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+for ((i = 0; 0 < 100000; i++)); do
+  addr="$(printf '0x%X' "$((0xC813E0 + 1500 * i / 2))")"
+  echo "$addr"
+  a="$(./lib/gdb_rsp.py read "$addr" 1500)"
+  echo "$a"
+  echo "$a" | grep 0800000000a029037c9000d0f02 && exit 0
+done
+exit 2

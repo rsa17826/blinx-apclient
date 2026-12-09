@@ -147,6 +147,7 @@ def read_memory(sock, addr, length):
   send_packet(sock, f"m{addr:x},{length:x}".encode())
   payload = recv_ack_or_packet(sock)
   if payload.startswith(b"E"):
+    cmd_continue(sock)
     raise RuntimeError(f"Read failed: {payload}")
 
   return bytes.fromhex(payload.decode())
