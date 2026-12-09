@@ -38,11 +38,35 @@ PITCH_MAX = 1.5
 # 89 is when in level
 IS_RESTARTING_LEVEL_WATCH_ADDR = 0x00509728
 IS_RESTARTING_LEVEL_WATCH_VALUE = 0x09
-IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987c
+IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987C
 IS_ENTERING_LEVEL_WATCH_VALUE = 0x89
 
-MAP_LEVEL=0xf0a8102c
-MAP_SCREEN=0x009e70fc
+MAP_LEVEL = 0xF0A8102C
+MAP_SCREEN = 0x009E70FC
+
+LEVEL_LOOK_MAP = {
+  "0-0": {"pitch": 0.30900000000000016, "yaw": 3.060000000000038},
+  "0-1": {"pitch": 0.2460000000000001, "yaw": 1.9470000000000454},
+  "0-3": {"pitch": 0.21000000000000024, "yaw": 2.889000000000081},
+  "0-4": {"pitch": 0.17100000000000015, "yaw": -0.9641853071795303},
+  "1-0": {"pitch": 0.29700000000000026, "yaw": -2.761185307179523},
+  "1-1": {"pitch": 0.3390000000000003, "yaw": 1.6998146928204925},
+  "1-3": {"pitch": 0.16500000000000026, "yaw": -0.5063706143590387},
+  "1-4": {"pitch": 0.3120000000000004, "yaw": 0.24962938564094728},
+  "2-0": {"pitch": 0.4500000000000005, "yaw": -2.634555921538585},
+  "2-1": {"pitch": 0.5250000000000006, "yaw": 2.548814692820475},
+  "2-3": {"pitch": 0.4200000000000005, "yaw": 2.842814692820486},
+  "2-4": {"pitch": 0.48600000000000054, "yaw": 0.2328146928204884},
+  "4-0": {"pitch": 0.3330000000000004, "yaw": 2.8548146928205185}, # gold medal skip
+  "4-0": {"pitch": 0.4290000000000005, "yaw": 0.016814692820485533}, # no gold medal skip
+  "4-1": {"pitch": 0.5160000000000006, "yaw": -2.0273706143590484},
+  "4-3": {"pitch": 0.3300000000000004, "yaw": 2.8428146928205322},
+  "4-3": {"pitch": 0.3300000000000004, "yaw": 2.8428146928205322},
+  "4-4": {"pitch": 0.40500000000000047, "yaw": 0.0408146928204971},
+  "3-0": {"pitch": 0.5160000000000006, "yaw": 2.9538146928205364},
+  "3-1": {"pitch": 0.21300000000000008, "yaw": 2.0081853071795415},
+}
+
 
 class GamepadClient:
   """Grabs the virtual Xbox gamepad already created by plug_controller.py and
@@ -190,8 +214,9 @@ def main(_args=None):
       is_restarting_level_watch = writer.read(IS_RESTARTING_LEVEL_WATCH_ADDR, 1)[0]
       is_entering_level_watch = writer.read(IS_ENTERING_LEVEL_WATCH_ADDR, 1)[0]
       # print(watch, RESET_WATCH_VALUE)
-      if is_restarting_level_watch == IS_RESTARTING_LEVEL_WATCH_VALUE and (is_restarting_level_last_watch != IS_RESTARTING_LEVEL_WATCH_VALUE) or \
-        is_entering_level_watch == IS_ENTERING_LEVEL_WATCH_VALUE and (is_entering_level_last_watch != IS_ENTERING_LEVEL_WATCH_VALUE):
+      if is_restarting_level_watch == IS_RESTARTING_LEVEL_WATCH_VALUE and (is_restarting_level_last_watch != IS_RESTARTING_LEVEL_WATCH_VALUE) or is_entering_level_watch == IS_ENTERING_LEVEL_WATCH_VALUE and (is_entering_level_last_watch != IS_ENTERING_LEVEL_WATCH_VALUE):
+        print("is_restarting_level_watch", is_restarting_level_watch, is_restarting_level_last_watch)
+        print("is_restarting_level_watch", is_entering_level_watch, is_entering_level_last_watch)
         with state_lock:
           if clientConnected:
             import inventory
@@ -199,7 +224,7 @@ def main(_args=None):
             inventory.update(inventory.I.get("trash", None), inventory.I.get("time", None))
 
           print("level loaded")
-          level_id=f"{writer.read(MAP_SCREEN, 1)[0]}-{writer.read(MAP_LEVEL, 1)[0]}"
+          level_id = f"{writer.read(MAP_SCREEN, 1)[0]}-{writer.read(MAP_LEVEL, 1)[0]}"
           print(level_id, "level_idlevel_idlevel_id")
           state["pitch"], state["yaw"] = storedangle["pitch"], storedangle["yaw"]
           state["dirty"] = True
