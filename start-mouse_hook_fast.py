@@ -264,7 +264,7 @@ def main(_args=None):
           # level_id = f"{writer.read(MAP_SCREEN, 1)[0]}-{writer.read(MAP_LEVEL, 1)[0]}"
           level_id = f"{writer.read(MAP_LEVEL, 1)[0]}"
           print(level_id, "level_idlevel_idlevel_id")
-          state["pitch"], state["yaw"] = storedangle["pitch"], storedangle["yaw"]
+          state["pitch"], state["yaw"] = LEVEL_LOOK_MAP[level_id]["pitch"], LEVEL_LOOK_MAP[level_id]["yaw"]
           state["dirty"] = True
 
 

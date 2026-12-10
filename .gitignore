@@ -11,3 +11,5 @@ xemu.toml
 *.xbe
 *.json
 images
+models
+*.glb
