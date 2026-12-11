@@ -46,7 +46,7 @@
         #     owner = "itsybitsypixel";
         #     repo = "crystal";
         #     rev = "main";
-        #     hash = "sha256-Lw8hp8bJqt0o5Lrmll0gwPhSCrjyAipfUUIzKGPdnWs=";
+        #     hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
         #   };
 
         #   installPhase = ''
