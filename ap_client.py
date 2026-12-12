@@ -155,6 +155,7 @@ def save_state(path, state):
   os.replace(tmp, path)
 
 
+@final
 class ArchipelagoClient:
   def __init__(self, host, port, game, name, password, death_link, state_path):
     self.host = host
@@ -499,6 +500,7 @@ class ArchipelagoClient:
 
 
 
+@final
 class BlinxGlue:
   """Connects the AP client to the game's RAM (unlock mask, collect tracker, shop tracker, best times)."""
 
