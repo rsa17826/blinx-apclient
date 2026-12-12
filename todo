@@ -1,5 +1,3 @@
-get level unlocked count
-
 when creating new save loads level from
 ./lib/gdb_rsp.py watch 0x509ce8 4 20 2
 === NEW EIP 0x00017f05 (hit 2) ===
@@ -13,13 +11,7 @@ send check on item bought
 lock shops that shouldn't be accessible
 lock time moves
 
-set level unlocks to all unlocked when creating new save
 skip tut popups when creating new save
-reset 0xf0a9470d to 3+count upg:retryHolder
-reset 0xf0a94712 to 3+count upg:timeHolder
-ui for swapping sweepers between all received ones writes to 0xf0a9474c
-
-set upg:moreTrash
 
 nyix@nyix:~/projects/blinx-ap/ > ./lib/gdb_rsp.py watch 0x9e370d 1 20 2
 Setting write watchpoint on 0x009e370d, length 1...
@@ -37,13 +29,7 @@ beat level
   [esi=0x009e36e0]: b4e7ee0b07000000050000000000000000000000000000000000000000000000
 
 
-sweeping cat medal doesn't trigger collection
-
 make cat medal only count after collection, while on ground for 3s and abort if state is dead
-
-make deathlink work and make it trigger on each retry and only trigger retry usage not full kill
-
-make restarting the game not send checks
 
 make collecting medals not do anything so don't see collections screen after beating
 
