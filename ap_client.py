@@ -50,6 +50,8 @@ LEVEL_LABELS = {level_id: label for label, level_id in LEVEL_IDS.items()}
 LEVEL_ITEM_RE = re.compile(r"level:([1-8])-([1-4])")
 LEVEL_COUNT = 36
 COLLECT_ARRAY_BYTES = 24
+ENABLE_BUTTON = bytes.fromhex("752c")
+DISABLE_BUTTON = bytes.fromhex("eb2c")
 
 # Fastest-time records: one 0x2c-byte record per level id, the first dword is the fastest
 # time (0 = not beaten). Level id 36 is "9-1".
@@ -78,6 +80,7 @@ class ADDR:
   TIME_FLAG = 0x1D7F34
   lastMapScreen = 0x009E70FC
   gold = 0x009E3740
+  button = 0xafe5d
 
 
 def levelNameToIndex(w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], remap: bool) -> int:
@@ -496,6 +499,7 @@ class BlinxGlue:
   """Connects the AP client to the game's RAM (unlock mask, collect tracker, shop tracker, best times)."""
 
   def __init__(self, client, mask_addr, collect_addr, shop_addr, write_deathlink, detect_deathlink, poll_seconds):
+    self.canUseButton = False
     self.client = client
     self.mask_addr = mask_addr
     self.collect_addr = collect_addr
@@ -524,6 +528,7 @@ class BlinxGlue:
     self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.trashMaxHoldCount, (10 if self.moreTrash else 5).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.DBJUMP_FLAG, (self.moveDbjump).to_bytes(2, byteorder="little"))
+    self.mem.write(ADDR.button, ENABLE_BUTTON if self.canUseButton else DISABLE_BUTTON)
     timeAvail = 0
     if inventory.TIME_UNLOCKED["02"]:
       timeAvail |= 0x02
@@ -575,6 +580,10 @@ class BlinxGlue:
         case "level:1-shop" | "level:2-shop" | "level:3-shop" | "level:4-shop" | "level:5-shop" | "level:6-shop" | "level:7-shop" | "level:8-shop" | "level:9-shop":
           # TODO
           ap_warn("TODO - add shop lock and unlock here")
+          return
+
+        case "move:button":
+          self.canUseButton = True
           return
 
         case "move:fdm":

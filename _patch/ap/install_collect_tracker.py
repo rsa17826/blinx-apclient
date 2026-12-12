@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Record collectible pickups in a bit array for the AP client.
 
-Hook: the `call update_score` at 0xc3a40 (the pickup sound, id 0x808), where ebx
-holds the collectible id (0x71..0x74). The call is replaced by a call into a
-cave that, for ebx in 0x71..0x74 and the current level id [0x50246c] below
-0x24, sets bit (level * 4 + (ebx - 0x71)) in a bit array, then tail-jumps to
+Hook: the `call update_score` at 0xc3a40 (the pickup sound, id 0x808) inside FUN_000c3960,
+where edi is the item and [edi+2] its type, the collectible id (0x71..0x74). ebx is NOT
+reliable there (the caller's value), and this path is shared by touch and sweep pickups. The call is replaced by a call into a
+cave that, for [edi+2] in 0x71..0x74 and the current level id [0x50246c] below
+0x24, sets bit (level * 4 + (id - 0x71)) in a bit array, then tail-jumps to
 the original update_score at 0xe6a60 (which returns to the original caller).
 
 Usage:
@@ -52,7 +53,7 @@ def main():
     f"""
         pushfd
         pushad
-        mov eax, ebx
+        movzx eax, byte ptr [edi+2]
         sub eax, 0x71
         cmp eax, 3
         ja done

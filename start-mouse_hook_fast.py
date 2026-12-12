@@ -12,12 +12,10 @@ Usage:
 
 """
 
-import time
 import subprocess
 import argparse
 import math
 import os
-import struct
 import sys
 import threading
 

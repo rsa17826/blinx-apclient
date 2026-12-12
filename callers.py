@@ -19,6 +19,9 @@ the return address is no longer at [esp]. It is read at [esp+offset] and the fir
 argument at [esp+offset+4]. Example, break at the dispatch jump, which is only reached
 when a request is pending (the prologue has pushed 0x5c bytes by then):
     python3 callers.py a65a4 20 --ret-offset=5c
+
+Each register is also shown with the byte at value+2 (the object type in this
+game's records) when the register points at readable memory.
 """
 
 import sys, os
@@ -39,13 +42,27 @@ from gdb_rsp import (
 RET_OFFSET_PREFIX = "--ret-offset="
 
 
+def read_or_none(sock, addr, length):
+  """Read guest memory, or None if it is unmapped.
+
+  gdb_rsp.read_memory resumes the guest ('c') when the read fails, which leaves
+  this script waiting on a halt that never comes, so check the reply here instead.
+  """
+  send_packet(sock, f"m{addr:x},{length:x}".encode())
+  payload = recv_ack_or_packet(sock)
+  if payload.startswith(b"E"):
+    return None
+
+  return bytes.fromhex(payload.decode())
+
+
 def type_byte(sock, addr):
   """Byte at addr+2 (the object type in this game's records), or None if unreadable."""
-  try:
-    return read_memory(sock, addr + 2, 1)[0]
-
-  except RuntimeError:
+  data = read_or_none(sock, addr + 2, 1)
+  if data is None:
     return None
+
+  return data[0]
 
 
 def parse_condition(text):
@@ -84,7 +101,6 @@ try:
     running = True
     wait_for_stop(sock)
     running = False
-
     cond_text = ""
     if condition is not None:
       cond_addr, cond_value, must_equal = condition
