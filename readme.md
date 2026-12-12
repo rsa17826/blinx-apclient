@@ -1,4 +1,4 @@
-works only on the file blinx the time sweeper (asia) (en,ja).xiso.iso - not platinum hits version
+works only on the file blinx the time sweeper (asia) (en,ja).xiso.iso - and original release not platinum hits version
 
 ---
 
@@ -21,11 +21,11 @@ default.xbe hashes
 
 - fdm
 - dbjump
-- each time power - TODO
+- each time power
 - each unique sweeper type - TODO add some ui to change sweeper among all received types
 - each level
 - each time holder
 - each retry holder
-- ability to press buttons - TODO
+- ability to press buttons
 - ability to hit targets - TODO
 - each shop entrance - TODO

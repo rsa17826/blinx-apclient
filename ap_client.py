@@ -72,6 +72,10 @@ SWEEPER_TYPES = {1: "t2", 2: "t2", 3: "t2", 4: "t2", 5: "t3", 6: "t3", 8: "flame
 SHOP_SCREENS: dict[int, int] = {0: 1, 1: 2, 2: 3, 8: 8, 7: 7, 5: 6, 3: 5, 4: 4, 9: 9}
 
 
+from typing import final
+
+
+@final
 class ADDR:
   retryHolderCount = 0x9E370D
   timeHolderCount = 0x9E3712
@@ -80,7 +84,7 @@ class ADDR:
   TIME_FLAG = 0x1D7F34
   lastMapScreen = 0x009E70FC
   gold = 0x009E3740
-  button = 0xafe5d
+  button = 0xAFE5D
 
 
 def levelNameToIndex(w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], remap: bool) -> int:
