@@ -32,7 +32,7 @@ type Addr = int
 type Packet = bytes
 type RamBase = int
 
-from typing import Literal, TypedDict
+from typing import Literal, cast
 
 HOST = "localhost"
 PORT = 1234
@@ -238,7 +238,7 @@ def wait_for_stop(sock: socket.socket):
 IGNORE_RANGES = [(0xDDD60, 0xDDD70), (0xD9630, 0xD9640), (0xD53A0, 0xD53B0), (0xA05C0, 0xA05D0), (0xDB5A0, 0xDB5B0), (0x141EE5, 0x141F8D), (0x1D7D00, 0x1D7E00)]
 
 
-def is_ignored(eip):
+def is_ignored(eip: int):
   return any(lo <= eip < hi for lo, hi in IGNORE_RANGES)
 
 
@@ -396,11 +396,11 @@ def verify_translation(physical_addr: Addr, expected_byte: int, base_offset: Ram
     print("MISMATCH - try a different base_offset.")
 
 
-def scan_for_all(sock: socket.socket, signature: bytes, start: Addr, end: Addr, chunk_size: int = 0x1000):
+def scan_for_all(sock: socket.socket, signature: bytes, start: Addr, end: Addr, chunk_size: int = 0x1000) -> list[int]:
   addr = start
   overlap_len = len(signature) - 1
   prev_tail = b""
-  found = []
+  found: list[int] = []
 
   while addr < end:
     try:
@@ -423,7 +423,7 @@ def scan_for_all(sock: socket.socket, signature: bytes, start: Addr, end: Addr, 
   return found
 
 
-def cmd_find(hex_bytes, start, end):
+def cmd_find(hex_bytes: str, start: Addr, end: Addr):
   signature = bytes.fromhex(hex_bytes)
   sock = connect()
   chunk_size = query_max_packet_size(sock)
@@ -433,7 +433,7 @@ def cmd_find(hex_bytes, start, end):
   cmd_continue(sock)
 
 
-def scan_for_signature(sock, signature: bytes, start, end, chunk_size=0x1000):
+def scan_for_signature(sock: socket.socket, signature: bytes, start: Addr, end: Addr, chunk_size: int = 0x1000):
   """Scan virtual address range [start, end) for `signature`, reading
 
   in optimized chunks.
@@ -483,9 +483,9 @@ def scan_for_signature(sock, signature: bytes, start, end, chunk_size=0x1000):
   return None
 
 
-def cmd_scan(snapshot_path, physical_addr, sig_len, start, end):
+def cmd_scan(snapshot_path: str, physical_addr: Addr, sig_len: int, start: Addr, end: Addr):
   with open(snapshot_path, "rb") as f:
-    f.seek(physical_addr)
+    _ = f.seek(physical_addr)
     signature = f.read(sig_len)
 
   print(f"Signature ({sig_len} bytes) at physical 0x{physical_addr:08x}: {signature.hex()}")
@@ -504,13 +504,13 @@ def cmd_scan(snapshot_path, physical_addr, sig_len, start, end):
 import struct
 
 
-def writef(sock, addr, value: float):
+def writef(sock: socket.socket, addr: Addr, value: float):
   """Write a 32-bit float to guest memory."""
   data = struct.pack("<f", value)
   write_memory(sock, addr, data)
 
 
-def readf(sock, addr) -> float:
+def readf(sock: socket.socket, addr: Addr) -> float:
   """Read a 32-bit float from guest memory."""
   data = read_memory(sock, addr, 4)
   return struct.unpack("<f", data)[0]
@@ -587,7 +587,7 @@ if __name__ == "__main__":
     addr = int(sys.argv[2], 16)
     length = int(sys.argv[3])
     hits = int(sys.argv[4])
-    kind = sys.argv[5].encode()
+    kind = cast(Literal[b"1"] | Literal[b"2"] | Literal[b"3"] | Literal[b"4"], sys.argv[5].encode())
     cmd_watch(addr, length, hits, kind=kind)
   else:
     print(f"Unknown mode: {mode}")
