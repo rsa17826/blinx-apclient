@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016
 . ./vars.bash
 
 trap 'echo -e "\e[31mFAILED at line $LINENO!\e[0m"; exit 1' ERR
@@ -39,4 +40,8 @@ echo -e '\e[36m./_patch/ap/install_deathlink.py $DEATHLINK_CAVE\e[0m'
 ./_patch/ap/install_deathlink.py $DEATHLINK_CAVE
 echo -e '\e[36m./_patch/install_cutscene_gate.py $CUTSCENE_GATE_CAVE\e[0m'
 ./_patch/install_cutscene_gate.py $CUTSCENE_GATE_CAVE
+# echo -e '\e[36m./_patch/install_block_messages.py $BLOCK_MSGS_CAVE\e[0m'
+# ./_patch/install_block_messages.py $BLOCK_MSGS_CAVE
+echo -e '\e[36mdisabling tutorial popup freezes\e[0m'
+./lib/gdb_rsp.py write 0x24fd0 c3
 echo -e "\e[36mSUCCESS!!!!!!!!\e[0m"
