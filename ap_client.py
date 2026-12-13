@@ -26,8 +26,7 @@ What it does:
 """
 
 type Packet = dict[str, Any]
-type Ws = Any
-from typing import Any, Callable, Literal, TypedDict, cast
+from typing import Any, Literal, TypedDict, cast
 import argparse
 import asyncio
 import json
@@ -212,7 +211,7 @@ class ArchipelagoClient:
       try:
         await self.session()
 
-      except (OSError, websockets.exceptions.WebSocketException) as err: # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+      except (OSError, websockets.exceptions.WebSocketException) as err:
         ap_warn(f"Disconnected from Archipelago server: {err}")
 
       await asyncio.sleep(3)
@@ -226,13 +225,13 @@ class ArchipelagoClient:
       connected = False
       try:
         # The DataPackage reply is larger than websockets' default 1 MiB frame limit.
-        async with websockets.connect(url, max_size=None) as ws: # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+        async with websockets.connect(url, max_size=None) as ws:
           connected = True
-          self.ws: Ws = ws
+          self.ws: websockets.ClientConnection|None = ws
           self.state["use_wss"] = scheme == "wss"
           self.save()
           ap_log(f"WebSocket connection established ({scheme}). Awaiting {paint('RoomInfo', 'green')} from server...")
-          async for raw in ws: # pyright: ignore[reportUnknownVariableType]
+          async for raw in ws:
             for packet in json.loads(cast(str, raw)): # pyright: ignore[reportAny]
               await self.handle_packet(cast(Packet, packet))
 
@@ -240,11 +239,11 @@ class ArchipelagoClient:
 
         return
 
-      except (OSError, websockets.exceptions.WebSocketException) as err: # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
+      except (OSError, websockets.exceptions.WebSocketException) as err:
         if connected:
           raise
 
-        last_error = err # pyright: ignore[reportUnknownVariableType]
+        last_error = err
         ap_warn(f"{url} connection failed: {err}")
 
       finally:
@@ -256,11 +255,11 @@ class ArchipelagoClient:
     raise ConnectionError(f"Could not connect over wss or ws: {last_error}")
 
   async def send_packets(self, packets: list[Packet]):
-    if self.ws is None: # pyright: ignore[reportAny]
+    if self.ws is None:
       ap_error("Cannot send packet; WebSocket connection is closed.")
       return
 
-    await self.ws.send(json.dumps(packets)) # pyright: ignore[reportAny]
+    await self.ws.send(json.dumps(packets))
 
   async def handle_packet(self, packet: Packet):
     handlers = {
