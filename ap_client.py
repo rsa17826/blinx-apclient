@@ -25,7 +25,9 @@ What it does:
 
 """
 
-from typing import Literal
+type Packet = dict[str, Any]
+type Ws = Any
+from typing import Any, Callable, Literal, TypedDict, cast
 import argparse
 import asyncio
 import json
@@ -115,39 +117,46 @@ def levelNameToIndex(w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Lite
 # os._exit(0)
 
 
-def paint(text, color):
+def paint(text: str, color: str):
   return f"\033[{COLORS[color]}m{text}\033[0m"
 
 
-def ap_log(message):
+def ap_log(message: str):
   print(f"{paint('[ARCHIPELAGO]', 'blue')} {message}", flush=True)
 
 
-def ap_warn(message):
+def ap_warn(message: str):
   print(f"{paint('[ARCHIPELAGO]', 'blue')} {paint('[WARNING]', 'yellow')} {message}", flush=True)
 
 
-def ap_error(message):
+def ap_error(message: str):
   print(f"{paint('[ARCHIPELAGO]', 'blue')} {paint('[ERROR]', 'red')} {message}", flush=True)
 
 
-def load_state(path):
+class State(TypedDict):
+  seed: None | str
+  last_received_item: int
+  sent_bits: list[int]
+  use_wss: bool
+
+
+def load_state(path: str) -> State:
   if not os.path.exists(path):
     return {"seed": None, "last_received_item": 0, "sent_bits": [], "use_wss": True}
 
   with open(path) as f:
-    state = json.load(f)
+    state = cast(State, json.load(f))
 
-  state.setdefault("seed", None)
-  state.setdefault("last_received_item", 0)
+  _ = state.setdefault("seed", None)
+  _ = state.setdefault("last_received_item", 0)
   # NOTE must resend all items, they're not going to be saved in the game
   state["last_received_item"] = 0
-  state.setdefault("sent_bits", [])
-  state.setdefault("use_wss", True)
+  _ = state.setdefault("sent_bits", [])
+  _ = state.setdefault("use_wss", True)
   return state
 
 
-def save_state(path, state):
+def save_state(path: str, state: State):
   tmp = f"{path}.tmp"
   with open(tmp, "w") as f:
     json.dump(state, f)
@@ -157,7 +166,7 @@ def save_state(path, state):
 
 @final
 class ArchipelagoClient:
-  def __init__(self, host, port, game, name, password, death_link, state_path):
+  def __init__(self, host: str, port: str, game: str, name: str, password: str | None, death_link: str, state_path: str):
     self.host = host
     self.port = port
     self.game = game
@@ -171,10 +180,10 @@ class ArchipelagoClient:
     self.is_authenticated = False
     self.items_synced = False
     self.goal_complete_sent = False
-    self.team = None
-    self.slot = None
+    self.team: int | None = None
+    self.slot: int | None = None
     self.missing_locations = []
-    self.checked_locations = set()
+    self.checked_locations: set[int] = set()
     self.slot_info = {}
     self.players = []
     self.slot_data = {}
@@ -192,7 +201,7 @@ class ArchipelagoClient:
     self.on_new_item = [] #  called with (index, name, item) once per newly received item
     self.on_death_link = [] # called with (source, cause)
 
-  def url(self, scheme):
+  def url(self, scheme: Literal["wss"] | Literal["ws"]):
     return f"{scheme}://{self.host}{f':{self.port}' if self.port else ''}"
 
   def save(self):
@@ -203,39 +212,39 @@ class ArchipelagoClient:
       try:
         await self.session()
 
-      except (OSError, websockets.exceptions.WebSocketException) as err:
+      except (OSError, websockets.exceptions.WebSocketException) as err: # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
         ap_warn(f"Disconnected from Archipelago server: {err}")
 
       await asyncio.sleep(3)
 
 
   async def session(self):
-    schemes = ["wss", "ws"] if self.state["use_wss"] else ["ws", "wss"]
+    schemes: list[Literal["wss"] | Literal["ws"]] = ["wss", "ws"] if self.state["use_wss"] else ["ws", "wss"]
     last_error = None
     for scheme in schemes:
       url = self.url(scheme)
       connected = False
       try:
         # The DataPackage reply is larger than websockets' default 1 MiB frame limit.
-        async with websockets.connect(url, max_size=None) as ws:
+        async with websockets.connect(url, max_size=None) as ws: # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
           connected = True
-          self.ws = ws
+          self.ws: Ws = ws
           self.state["use_wss"] = scheme == "wss"
           self.save()
           ap_log(f"WebSocket connection established ({scheme}). Awaiting {paint('RoomInfo', 'green')} from server...")
-          async for raw in ws:
-            for packet in json.loads(raw):
-              await self.handle_packet(packet)
+          async for raw in ws: # pyright: ignore[reportUnknownVariableType]
+            for packet in json.loads(cast(str, raw)): # pyright: ignore[reportAny]
+              await self.handle_packet(cast(Packet, packet))
 
 
 
         return
 
-      except (OSError, websockets.exceptions.WebSocketException) as err:
+      except (OSError, websockets.exceptions.WebSocketException) as err: # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
         if connected:
           raise
 
-        last_error = err
+        last_error = err # pyright: ignore[reportUnknownVariableType]
         ap_warn(f"{url} connection failed: {err}")
 
       finally:
@@ -246,14 +255,14 @@ class ArchipelagoClient:
 
     raise ConnectionError(f"Could not connect over wss or ws: {last_error}")
 
-  async def send_packets(self, packets):
-    if self.ws is None:
+  async def send_packets(self, packets: list[Packet]):
+    if self.ws is None: # pyright: ignore[reportAny]
       ap_error("Cannot send packet; WebSocket connection is closed.")
       return
 
-    await self.ws.send(json.dumps(packets))
+    await self.ws.send(json.dumps(packets)) # pyright: ignore[reportAny]
 
-  async def handle_packet(self, packet):
+  async def handle_packet(self, packet: Packet):
     handlers = {
       "RoomInfo": self.on_room_info,
       "Connected": self.on_connected_packet,
@@ -275,8 +284,8 @@ class ArchipelagoClient:
 
     await handler(packet)
 
-  async def on_room_info(self, packet):
-    seed = packet["seed_name"]
+  async def on_room_info(self, packet: Packet):
+    seed = cast(str, packet["seed_name"])
     if self.state["seed"] not in (None, seed):
       ap_warn("seed changed since the saved state; resetting received-item and sent-check history")
       self.state["last_received_item"] = 0
@@ -300,8 +309,8 @@ class ArchipelagoClient:
     ap_log("Authenticating with server...")
     await self.send_packets([{"cmd": "GetDataPackage", "games": packet["games"]}, connect_payload])
 
-  async def on_data_package(self, packet):
-    for game, game_data in packet["data"]["games"].items():
+  async def on_data_package(self, packet: Packet):
+    for game, game_data in packet["data"]["games"].items(): # pyright: ignore[reportAny]
       self.item_id_to_name[game] = {int(i): n for n, i in game_data["item_name_to_id"].items()}
       self.location_id_to_name[game] = {int(i): n for n, i in game_data["location_name_to_id"].items()}
       self.location_name_to_id[game] = dict(game_data["location_name_to_id"])
@@ -406,6 +415,7 @@ class ArchipelagoClient:
     return text
 
   async def on_print_json(self, packet):
+    # TODO
     msg = "".join(self.format_part(part) for part in packet["data"])
     if "RESTART THE CLIENT NOW:" in msg:
       time.sleep(1)
@@ -464,7 +474,7 @@ class ArchipelagoClient:
     key = f"_read_hints_{self.team}_{self.slot}"
     await self.send_packets([{"cmd": "Get", "keys": [key]}, {"cmd": "SetNotify", "keys": [key]}])
 
-  async def on_retrieved(self, packet):
+  async def on_retrieved(self, packet: Packet):
     key = f"_read_hints_{self.team}_{self.slot}"
     if key in packet.get("keys", {}):
       self.hints = packet["keys"][key] or []
@@ -530,7 +540,7 @@ class BlinxGlue:
     client.on_death_link.append(self.death_link)
 
   def resyncStats(self):
-    levels = self.unlocked_levels()
+    levels: set[int] = self.unlocked_levels()
     self.mem.write(ADDR.retryHolderCount, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.trashMaxHoldCount, (10 if self.moreTrash else 5).to_bytes(2, byteorder="little"))
@@ -678,7 +688,7 @@ class BlinxGlue:
     ap_log(f"DeathLink from {source} received {cause}")
     self.mem.write(self.write_deathlink, b"01")
 
-  def unlocked_levels(self):
+  def unlocked_levels(self) -> set[int]:
     levels = set()
     for name, _ in self.client.received_items.values():
       match = LEVEL_ITEM_RE.search(name)
@@ -930,7 +940,7 @@ class BlinxGlue:
 
 
 
-def parse_server(text):
+def parse_server(text: str):
   text = re.sub(r"^wss?://", "", text)
   host, _, port = text.rpartition(":")
   if host and port.isdigit():
@@ -943,47 +953,47 @@ import start_mouse_hook_fast
 import inventory
 
 
-async def main_async(args):
+async def main_async(args: argparse.Namespace):
 
   start_mouse_hook_fast.clientConnected = True
   start_mouse_hook_fast.fdm = False
-  host, port = parse_server(args.server)
-  state_path = args.state_file or f"ap_state_{args.name}.json"
-  client = ArchipelagoClient(host, port, args.game, args.name, args.password, args.death_link, state_path)
-  glue = BlinxGlue(client, int(args.mask_addr, 0), int(args.collect_addr, 0), int(args.shop_addr, 0), int(args.write_deathlink, 0), int(args.detect_deathlink, 0), args.poll)
+  host, port = parse_server(cast(str, args.server))
+  state_path: str = cast(str, args.state_file) or f"ap_state_{cast(str, args.name)}.json"
+  client = ArchipelagoClient(host, port, cast(str, args.game), cast(str, args.name), cast(str | None, args.password), cast(str, args.death_link), state_path)
+  glue = BlinxGlue(client, int(cast(str, args.mask_addr), 0), int(cast(str, args.collect_addr), 0), int(cast(str, args.shop_addr), 0), int(cast(str, args.write_deathlink), 0), int(cast(str, args.detect_deathlink), 0), cast(str, args.poll))
 
   # Do not include sys.argv[0] here since parse_args(args=...) parses every item in the list directly
-  mouse_hook_args = [args.pitch_addr, args.yaw_addr, f"--sensitivity={args.sensitivity}", f"--rate={args.rate}"]
-  if args.invert_y:
+  mouse_hook_args: list[str] = [cast(str, args.pitch_addr), cast(str, args.yaw_addr), f"--sensitivity={cast(str, args.sensitivity)}", f"--rate={cast(str, args.rate)}"]
+  if cast(bool, args.invert_y):
     mouse_hook_args.append("--invert-y")
 
   mouse_task = asyncio.to_thread(start_mouse_hook_fast.main, mouse_hook_args)
   inventory_task = asyncio.to_thread(inventory.main)
 
-  await asyncio.gather(client.run(), glue.run(), mouse_task, inventory_task)
+  _ = await asyncio.gather(client.run(), glue.run(), mouse_task, inventory_task)
 
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-  parser.add_argument("--server", required=True, help="host or host:port")
-  parser.add_argument("--name", required=True, help="slot name")
-  parser.add_argument("--game", required=True, help="the game name in the apworld")
-  parser.add_argument("--password", default="")
-  parser.add_argument("--mask-addr", required=True, help="unlock mask address (install_level_select_gate.py cave)")
-  parser.add_argument("--collect-addr", required=True, help="collect bit array address (install_collect_tracker.py cave)")
-  parser.add_argument("--shop-addr", required=True, help="shop event ring address (install_shop_tracker.py cave)")
-  parser.add_argument("--write-deathlink", required=True, help="shop event ring address (install_shop_tracker.py cave)")
-  parser.add_argument("--detect-deathlink", required=True, help="shop event ring address (install_shop_tracker.py cave)")
-  parser.add_argument("--death-link", action="store_true")
-  parser.add_argument("--state-file", default="")
-  parser.add_argument("--poll", type=float, default=1, help="seconds between game memory polls")
+  _ = parser.add_argument("--server", required=True, help="host or host:port")
+  _ = parser.add_argument("--name", required=True, help="slot name")
+  _ = parser.add_argument("--game", required=True, help="the game name in the apworld")
+  _ = parser.add_argument("--password", default="")
+  _ = parser.add_argument("--mask-addr", required=True, help="unlock mask address (install_level_select_gate.py cave)")
+  _ = parser.add_argument("--collect-addr", required=True, help="collect bit array address (install_collect_tracker.py cave)")
+  _ = parser.add_argument("--shop-addr", required=True, help="shop event ring address (install_shop_tracker.py cave)")
+  _ = parser.add_argument("--write-deathlink", required=True, help="shop event ring address (install_shop_tracker.py cave)")
+  _ = parser.add_argument("--detect-deathlink", required=True, help="shop event ring address (install_shop_tracker.py cave)")
+  _ = parser.add_argument("--death-link", action="store_true")
+  _ = parser.add_argument("--state-file", default="")
+  _ = parser.add_argument("--poll", type=float, default=1, help="seconds between game memory polls")
 
   # Add these missing arguments so ap_client.py doesn't throw unrecognized arguments error:
-  parser.add_argument("pitch_addr", help="hex address of pitch_value scratch float")
-  parser.add_argument("yaw_addr", help="hex address of yaw_value scratch float")
-  parser.add_argument("--sensitivity", type=float, default=0.003, help="radians per raw mouse-delta unit")
-  parser.add_argument("--rate", type=float, default=30.0, help="max write flush rate in Hz")
-  parser.add_argument("--invert-y", action="store_true")
+  _ = parser.add_argument("pitch_addr", help="hex address of pitch_value scratch float")
+  _ = parser.add_argument("yaw_addr", help="hex address of yaw_value scratch float")
+  _ = parser.add_argument("--sensitivity", type=float, default=0.003, help="radians per raw mouse-delta unit")
+  _ = parser.add_argument("--rate", type=float, default=30.0, help="max write flush rate in Hz")
+  _ = parser.add_argument("--invert-y", action="store_true")
 
   args = parser.parse_args()
   try:
