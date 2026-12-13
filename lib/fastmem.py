@@ -324,7 +324,7 @@ class FastMemWriter:
 
     print(f"  verified write OK: {label} at 0x{addr:08x} ({len(data)} bytes)")
 
-  def write_float(self, addr: int, value: bytes):
+  def write_float(self, addr: int, value: float):
     self.write(addr, struct.pack("<f", value))
 
   def read_float(self, addr: int):

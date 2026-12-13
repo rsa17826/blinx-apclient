@@ -545,7 +545,13 @@ class BlinxGlue:
     self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.trashMaxHoldCount, (10 if self.moreTrash else 5).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.DBJUMP_FLAG, (self.moveDbjump).to_bytes(2, byteorder="little"))
-    self.mem.write(ADDR.button, ENABLE_BUTTON if self.canUseButton else DISABLE_BUTTON)
+    if self.mem.read(ADDR.button, 2) != ENABLE_BUTTON if self.canUseButton else DISABLE_BUTTON:
+      # NOTE xemu is caching instructions so a normal mem.write doesn't work, this forces it to reload the instructions correctly
+      import gdb_rsp
+      sock = gdb_rsp.connect()
+      gdb_rsp.write_memory(sock, ADDR.button, ENABLE_BUTTON if self.canUseButton else DISABLE_BUTTON)
+      gdb_rsp.cmd_continue(sock)
+
     timeAvail = 0
     if inventory.TIME_UNLOCKED["02"]:
       timeAvail |= 0x02
