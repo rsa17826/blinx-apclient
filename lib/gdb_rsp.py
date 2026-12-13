@@ -28,6 +28,12 @@ Usage:
 import socket
 import sys
 
+type Addr = int
+type Packet = bytes
+type RamBase = int
+
+from typing import Literal, TypedDict
+
 HOST = "localhost"
 PORT = 1234
 
@@ -36,12 +42,12 @@ def checksum(data: bytes) -> str:
   return format(sum(data) % 256, "02x")
 
 
-def send_packet(sock, data: bytes):
+def send_packet(sock: socket.socket, data: bytes):
   packet = b"$" + data + b"#" + checksum(data).encode()
   sock.sendall(packet)
 
 
-def recv_ack_or_packet(sock):
+def recv_ack_or_packet(sock: socket.socket) -> Packet:
   """Read the first byte. If it's '+', consume it as an ack and read
   the following reply packet normally. If it's '$', the server is in
   no-ack mode and this IS the reply packet already - handle it as such
@@ -55,7 +61,7 @@ def recv_ack_or_packet(sock):
     raise RuntimeError(f"Unexpected first byte, got {first!r}")
 
 
-def recv_packet(sock, leading_dollar_consumed=False):
+def recv_packet(sock: socket.socket, leading_dollar_consumed: bool = False):
   # Read until we see a full $...#xx packet, ack it, return the payload.
   buf = b"$" if leading_dollar_consumed else b""
   while b"#" not in buf or len(buf) < buf.index(b"#") + 3:
@@ -92,7 +98,7 @@ def connect():
   return sock
 
 
-def query_max_packet_size(sock, default=0x1000, safety_margin=64):
+def query_max_packet_size(sock: socket.socket, default: int = 0x1000, safety_margin: int = 64):
   """Negotiate with the gdbstub via qSupported to find its real max
   packet size, so we can safely use larger read chunks than the
   conservative 0x1000 default without triggering False 'faults' from
@@ -110,7 +116,7 @@ def query_max_packet_size(sock, default=0x1000, safety_margin=64):
     print(f"qSupported negotiation failed ({e}), using default chunk size 0x{default:x}", file=sys.stderr)
     return default
 
-  text = payload.decode(errors="replace")
+  text: str = payload.decode(errors="replace")
   packet_size_hex = None
   for field in text.split(";"):
     if field.startswith("PacketSize="):
@@ -143,7 +149,7 @@ def query_max_packet_size(sock, default=0x1000, safety_margin=64):
   return safe_chunk
 
 
-def read_memory(sock, addr, length):
+def read_memory(sock: socket.socket, addr: Addr, length: int):
   send_packet(sock, f"m{addr:x},{length:x}".encode())
   payload = recv_ack_or_packet(sock)
   if payload.startswith(b"E"):
@@ -153,7 +159,7 @@ def read_memory(sock, addr, length):
   return bytes.fromhex(payload.decode())
 
 
-def write_memory(sock, addr, data: bytes):
+def write_memory(sock: socket.socket, addr: Addr, data: bytes):
   hex_data = data.hex()
   send_packet(sock, f"M{addr:x},{len(data):x}:{hex_data}".encode())
   payload = recv_ack_or_packet(sock)
@@ -161,25 +167,25 @@ def write_memory(sock, addr, data: bytes):
     raise RuntimeError(f"Write failed: {payload}")
 
 
-def write32(sock, addr, value: int):
+def write32(sock: socket.socket, addr: Addr, value: int):
   """Write a 32-bit little-endian integer."""
   data = value.to_bytes(4, byteorder="little", signed=False)
   write_memory(sock, addr, data)
 
 
-def read32(sock, addr) -> int:
+def read32(sock: socket.socket, addr: Addr) -> int:
   """Read a 32-bit little-endian integer."""
   data = read_memory(sock, addr, 4)
   return int.from_bytes(data, byteorder="little", signed=False)
 
 
-def cmd_read_code(sock, addr, length=32):
+def cmd_read_code(sock: socket.socket, addr: Addr, length: int = 32):
   data = read_memory(sock, addr, length)
   print(f"Code at 0x{addr:08x}:")
   print(data.hex())
 
 
-def cmd_continue(sock):
+def cmd_continue(sock: socket.socket):
   send_packet(sock, b"c")
 
   # Don't wait for an ack/reply - in no-ack mode there may be nothing
@@ -188,12 +194,12 @@ def cmd_continue(sock):
   # print("Sent continue - guest should be running again")
 
 
-def cmd_detach(sock):
+def cmd_detach(sock: socket.socket):
   send_packet(sock, b"D")
   print("Detached - guest should be running again")
 
 
-def set_watchpoint(sock, addr, length, kind=b"2"):
+def set_watchpoint(sock: socket.socket, addr: Addr, length: int, kind: Literal[b"1"] | Literal[b"2"] | Literal[b"3"] | Literal[b"4"] = b"2"):
   """Set a hardware watchpoint on [addr, addr+length).
   kind: b'2' = write watchpoint, b'3' = read watchpoint,
         b'4' = access (read or write) watchpoint."""
@@ -203,14 +209,14 @@ def set_watchpoint(sock, addr, length, kind=b"2"):
     raise RuntimeError(f"Failed to set watchpoint: {payload}")
 
 
-def remove_watchpoint(sock, addr, length, kind=b"2"):
+def remove_watchpoint(sock: socket.socket, addr: Addr, length: int, kind: Literal[b"1"] | Literal[b"2"] | Literal[b"3"] | Literal[b"4"] = b"2"):
   send_packet(sock, f"z{kind.decode()},{addr:x},{length:x}".encode())
   payload = recv_ack_or_packet(sock)
   if payload != b"OK":
     raise RuntimeError(f"Failed to remove watchpoint: {payload}")
 
 
-def wait_for_stop(sock):
+def wait_for_stop(sock: socket.socket):
   """Block until the target stops (e.g. watchpoint hit) and return the
   raw stop-reply packet payload (starts with 'T' or 'S')."""
   # No 'c' ack expected in no-ack mode; just block on the socket until
@@ -236,7 +242,7 @@ def is_ignored(eip):
   return any(lo <= eip < hi for lo, hi in IGNORE_RANGES)
 
 
-def read_all_registers(sock):
+def read_all_registers(sock: socket.socket):
   """Send 'g' to read the full general-register set. Returns the raw
   hex string - caller decodes based on target register order."""
   send_packet(sock, b"g")
@@ -253,7 +259,7 @@ def read_all_registers(sock):
 I386_REG_NAMES = ["eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi", "eip", "eflags", "cs", "ss", "ds", "es", "fs", "gs"]
 
 
-def try_read(sock, addr, length):
+def try_read(sock: socket.socket, addr: Addr, length: int):
   # Registers are often not valid pointers; a failed read is expected here.
   try:
     return read_memory(sock, addr, length)
@@ -262,8 +268,8 @@ def try_read(sock, addr, length):
     return None
 
 
-def parse_registers(hex_blob):
-  regs = {}
+def parse_registers(hex_blob: str) -> dict[str, int]:
+  regs: dict[str, int] = {}
   for i, name in enumerate(I386_REG_NAMES):
     chunk = hex_blob[i * 8 : (i + 1) * 8]
     if len(chunk) < 8:
@@ -280,25 +286,25 @@ def parse_registers(hex_blob):
 TARGET_EIP = 0x000A7F63
 
 
-def set_breakpoint(sock, addr):
+def set_breakpoint(sock: socket.socket, addr: Addr):
   send_packet(sock, f"Z0,{addr:x},1".encode())
   reply = recv_packet(sock)
   print("breakpoint:", reply)
 
 
-def remove_breakpoint(sock, addr):
+def remove_breakpoint(sock: socket.socket, addr: Addr):
   send_packet(sock, f"z0,{addr:x},1".encode())
   reply = recv_packet(sock)
   print("breakpoint removed:", reply)
 
 
-def cmd_watch(watch_addr, length, hits, kind=b"2"):
+def cmd_watch(watch_addr: Addr, length: int, hits: int, kind: Literal[b"1"] | Literal[b"2"] | Literal[b"3"] | Literal[b"4"] = b"2"):
   sock = connect()
   kind_name = {b"2": "write", b"3": "read", b"4": "access (r/w)"}[kind]
   print(f"Setting {kind_name} watchpoint on 0x{watch_addr:08x}, length {length}...")
   set_watchpoint(sock, watch_addr, length, kind=kind)
 
-  seen = {} # eip -> hit count
+  seen: dict[int, int] = {} # eip -> hit count
   ignored = 0
   running = False
   try:
@@ -341,7 +347,7 @@ def cmd_watch(watch_addr, length, hits, kind=b"2"):
     print("\nInterrupted.")
     if running:
       sock.sendall(b"\x03") # break the running guest
-      wait_for_stop(sock)
+      _ = wait_for_stop(sock)
 
 
   finally:
@@ -354,7 +360,7 @@ def cmd_watch(watch_addr, length, hits, kind=b"2"):
 
 
 
-def cmd_dump(sock, addr, length, path, chunk_size=0x1000):
+def cmd_dump(sock: socket.socket, addr: Addr, length: int, path: str, chunk_size: int = 0x1000):
   with open(path, "wb") as f:
     pos = 0
     while pos < length:
@@ -366,14 +372,14 @@ def cmd_dump(sock, addr, length, path, chunk_size=0x1000):
       except RuntimeError:
         data = b"\x00" * n
 
-      f.write(data)
+      _ = f.write(data)
       pos += n
 
 
   print(f"Dumped {length:#x} bytes from {addr:#010x} to {path}")
 
 
-def verify_translation(physical_addr, expected_byte, base_offset):
+def verify_translation(physical_addr: Addr, expected_byte: int, base_offset: RamBase):
   """Read the byte at (physical_addr + base_offset) as a VIRTUAL
   address and check it matches what pmemsave saw at physical_addr.
   If it matches, base_offset is very likely the correct translation
@@ -390,7 +396,7 @@ def verify_translation(physical_addr, expected_byte, base_offset):
     print("MISMATCH - try a different base_offset.")
 
 
-def scan_for_all(sock, signature: bytes, start, end, chunk_size=0x1000):
+def scan_for_all(sock: socket.socket, signature: bytes, start: Addr, end: Addr, chunk_size: int = 0x1000):
   addr = start
   overlap_len = len(signature) - 1
   prev_tail = b""

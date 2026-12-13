@@ -216,7 +216,8 @@ class ArchipelagoClient:
       url = self.url(scheme)
       connected = False
       try:
-        async with websockets.connect(url) as ws:
+        # The DataPackage reply is larger than websockets' default 1 MiB frame limit.
+        async with websockets.connect(url, max_size=None) as ws:
           connected = True
           self.ws = ws
           self.state["use_wss"] = scheme == "wss"
@@ -944,7 +945,7 @@ import inventory
 
 async def main_async(args):
 
-  start_mouse_hook_fast.clientConnected = False
+  start_mouse_hook_fast.clientConnected = True
   start_mouse_hook_fast.fdm = False
   host, port = parse_server(args.server)
   state_path = args.state_file or f"ap_state_{args.name}.json"

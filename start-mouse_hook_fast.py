@@ -18,6 +18,8 @@ import math
 import os
 import sys
 import threading
+from typing import final
+from collections.abc import Iterable
 
 sys.path.insert(0, ".")
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "./lib")))
@@ -66,6 +68,7 @@ LEVEL_LOOK_MAP = {
   "8": {"pitch": 0.4500000000000005, "yaw": -2.634555921538585},
   # "8+1": {"pitch": 0.5250000000000006, "yaw": 2.548814692820475},
   "9": {"pitch": 0.5250000000000006, "yaw": 2.548814692820475},
+  "10": {"pitch": 0.5250000000000006, "yaw": 2.548814692820475},
   # "8+3": {"pitch": 0.4200000000000005, "yaw": 2.842814692820486},
   "11": {"pitch": 0.4200000000000005, "yaw": 2.842814692820486},
   # "8+4": {"pitch": 0.48600000000000054, "yaw": 0.2328146928204884},
@@ -104,6 +107,7 @@ LEVEL_LOOK_MAP = {
 }
 
 
+@final
 class GamepadClient:
   """Grabs the virtual Xbox gamepad already created by plug_controller.py and
   relays write()/syn() calls to it over its command FIFO. Does not create or
@@ -125,8 +129,8 @@ class GamepadClient:
 
     self.fifo = open(FIFO_PATH, "w")
 
-  def write(self, etype, code, value):
-    self.fifo.write(f"{etype} {code} {value}\n")
+  def write(self, etype: int, code: int, value: int):
+    _ = self.fifo.write(f"{etype} {code} {value}\n")
     self.fifo.flush()
 
   def syn(self):
@@ -140,13 +144,13 @@ clientConnected = False
 fdm = True
 
 
-def main(_args=None):
+def main(_args: Iterable[str] | None = None):
   parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-  parser.add_argument("pitch_addr", help="hex address of pitch_value scratch float")
-  parser.add_argument("yaw_addr", help="hex address of yaw_value scratch float")
-  parser.add_argument("--sensitivity", type=float, default=0.003, help="radians per raw mouse-delta unit")
-  parser.add_argument("--rate", type=float, default=30.0, help="max write flush rate in Hz")
-  parser.add_argument("--invert-y", action="store_true")
+  _ = parser.add_argument("pitch_addr", help="hex address of pitch_value scratch float")
+  _ = parser.add_argument("yaw_addr", help="hex address of yaw_value scratch float")
+  _ = parser.add_argument("--sensitivity", type=float, default=0.003, help="radians per raw mouse-delta unit")
+  _ = parser.add_argument("--rate", type=float, default=30.0, help="max write flush rate in Hz")
+  _ = parser.add_argument("--invert-y", action="store_true")
   args = parser.parse_args(args=_args)
   paused = True
   pitch_addr = int(args.pitch_addr, 16)
@@ -330,14 +334,14 @@ def main(_args=None):
               update_left_stick()
               block = True
 
-            elif code == km.KEY_KP7:
-              subprocess.Popen(args=["./call/il_superbomb"], executable="./call/il_superbomb")
+            elif code == km.KEY_KP7 and not clientConnected:
+              _ = subprocess.Popen(args=["./call/il_superbomb"], executable="./call/il_superbomb")
             elif code == km.KEY_KP9:
               storedangle["pitch"], storedangle["yaw"] = state["pitch"], state["yaw"]
               print(f'\n\nstoredangle = {"{"}"pitch": {storedangle["pitch"]}, "yaw": {storedangle["yaw"]}{"}"}\n\n')
 
             # LButton -> Controller X
-            elif code == km.BTN_LEFT:
+            elif code == km.BTN_LEFT or code == km.KEY_X:
               # with open("./a", "w") as f:
               #   f.write("1" if (pressed) else "0")
 

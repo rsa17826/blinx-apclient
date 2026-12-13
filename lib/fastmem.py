@@ -18,6 +18,7 @@ patches, hook bytes are written last, but a write that races guest execution
 of those exact bytes is possible.
 """
 
+from io import FileIO
 import json
 import os
 import re
@@ -25,9 +26,16 @@ import socket
 import struct
 import subprocess
 import sys
+from typing import Any, Callable, TypedDict, cast
+
+type Cr3 = int
+type Pid = int
+type RamBase = int
+type Vaddr = int
+type Fd = FileIO
 
 sys.path.append(os.path.abspath(os.path.dirname(__file__)))
-from gdb_rsp import cmd_continue, connect, read_memory, write_memory # noqa: E402
+from gdb_rsp import cmd_continue, connect, read_memory, write_memory # noqa: E402 # pyright: ignore[reportImplicitRelativeImport]
 
 PAGE = 0x1000
 RAM_MIRROR_PHYS = 0xF0000000 # physical addresses >= this are a mirror of RAM at (phys - this)
@@ -47,7 +55,7 @@ def find_xemu_pid():
   return int(out.split()[0])
 
 
-def proc_starttime(pid):
+def proc_starttime(pid: Pid):
   with open(f"/proc/{pid}/stat") as f:
     stat = f.read()
 
@@ -55,8 +63,8 @@ def proc_starttime(pid):
   return int(stat.rsplit(")", 1)[1].split()[19])
 
 
-def ram_mappings(pid):
-  mappings = []
+def ram_mappings(pid: Pid) -> list[tuple[int, int]]:
+  mappings: list[tuple[int, int]] = []
   with open(f"/proc/{pid}/maps") as f:
     for line in f:
       parts = line.split()
@@ -70,7 +78,7 @@ def ram_mappings(pid):
   return mappings
 
 
-def find_in_mapping(fd, start, size, pattern):
+def find_in_mapping(fd: int, start: int, size: int, pattern: bytes):
   """Yields offsets within the mapping where pattern occurs."""
   pos = 0
   while pos < size:
@@ -90,7 +98,7 @@ def find_in_mapping(fd, start, size, pattern):
     pos += SCAN_CHUNK
 
 
-def derive_ram_base(pid, cr3):
+def derive_ram_base(pid: Pid, cr3: Cr3):
   """Host address of guest physical 0. No virtual->physical offset is assumed: a
   hit only counts if the page-table walk of TEST_ADDR agrees with its offset."""
   mappings = ram_mappings(pid)
@@ -131,7 +139,7 @@ def derive_ram_base(pid, cr3):
   raise RuntimeError(f"Could not locate guest RAM for pid {pid}: {hits} pattern hit(s) in {[(hex(s), hex(z)) for s, z in mappings]}, CR3 0x{cr3:x}, TEST_ADDR 0x{TEST_ADDR:x}, last problem: {last_error}")
 
 
-def qmp_address(pid):
+def qmp_address(pid: Pid):
   with open(f"/proc/{pid}/cmdline", "rb") as f:
     argv = f.read().decode().split("\0")
 
@@ -143,21 +151,21 @@ def qmp_address(pid):
   return host, int(port)
 
 
-def read_cr3(pid):
+def read_cr3(pid: Pid):
   host, port = qmp_address(pid)
   with socket.create_connection((host, port), timeout=5) as s:
     f = s.makefile("rw", encoding="utf-8", newline="\n")
     json.loads(f.readline()) # greeting
 
-    def call(command, arguments=None):
-      msg = {"execute": command}
+    def call(command: str, arguments: dict[str, str] | None = None) -> str:
+      msg: dict[str, Any] = {"execute": command}
       if arguments:
         msg["arguments"] = arguments
 
-      f.write(json.dumps(msg) + "\n")
+      _ = f.write(json.dumps(msg) + "\n")
       f.flush()
       while True:
-        reply = json.loads(f.readline())
+        reply: dict[str, str] = cast(dict[str, str], json.loads(f.readline()))
         if "event" in reply:
           continue
 
@@ -167,7 +175,7 @@ def read_cr3(pid):
         return reply["return"]
 
 
-    call("qmp_capabilities")
+    _ = call("qmp_capabilities")
     text = call("human-monitor-command", {"command-line": "info registers"})
 
   m = re.search(r"CR3=([0-9a-fA-F]+)", text)
@@ -177,7 +185,7 @@ def read_cr3(pid):
   return int(m.group(1), 16)
 
 
-def walk_page_tables(read_phys, cr3, vaddr):
+def walk_page_tables(read_phys: Callable[[int, int], bytes], cr3: Cr3, vaddr: Vaddr):
   """x86 32-bit paging (4 KB pages and 4 MB PSE pages). read_phys(phys, n) -> bytes."""
   pde = struct.unpack("<I", read_phys((cr3 & ~0xFFF) + (vaddr >> 22) * 4, 4))[0]
   if not pde & 1:
@@ -193,13 +201,18 @@ def walk_page_tables(read_phys, cr3, vaddr):
   return (pte & 0xFFFFF000) | (vaddr & 0xFFF)
 
 
-def read_cache():
+def read_cache() -> tuple[Pid, RamBase] | None:
+  class Cached(TypedDict):
+    pid: Pid
+    starttime: int
+    base: RamBase
+
   """Returns (pid, base) if the cached xemu process is still the same process, else None."""
   if not os.path.exists(CACHE_FILE):
     return None
 
   with open(CACHE_FILE) as f:
-    cached = json.load(f)
+    cached = cast(Cached, json.load(f))
 
   pid = cached["pid"]
   if not os.path.exists(f"/proc/{pid}"):
@@ -211,7 +224,7 @@ def read_cache():
   return pid, cached["base"]
 
 
-def write_cache(pid, base):
+def write_cache(pid: Pid, base: RamBase):
   tmp = f"{CACHE_FILE}.{os.getpid()}.tmp"
   with open(tmp, "w") as f:
     json.dump({"pid": pid, "starttime": proc_starttime(pid), "base": base}, f)
@@ -219,7 +232,7 @@ def write_cache(pid, base):
   os.replace(tmp, CACHE_FILE)
 
 
-def load_ram_base():
+def load_ram_base() -> tuple[int, int, Cr3]:
   """(pid, ram_base, cr3). The base is cached per xemu process
   QMP every time because it can change if the guest is rebooted."""
   cached = read_cache()
@@ -237,18 +250,23 @@ def load_ram_base():
 
 
 class FastMemWriter:
+  pid: Pid
+  ram_base: RamBase
+  cr3: Cr3
+  fd: Fd
+
   def __init__(self):
     self.pid, self.ram_base, self.cr3 = load_ram_base()
     self.fd = open(f"/proc/{self.pid}/mem", "r+b", buffering=0)
-    self.pages = {} # virtual page -> physical page
+    self.pages: dict[int, int] = {} # virtual page -> physical page
 
   def flush_translations(self):
     self.pages.clear()
 
-  def _read_phys(self, phys, length):
+  def _read_phys(self, phys: int, length: int):
     return os.pread(self.fd.fileno(), length, self.ram_base + phys)
 
-  def _phys_page(self, vpage):
+  def _phys_page(self, vpage: int):
     if vpage not in self.pages:
       phys = walk_page_tables(self._read_phys, self.cr3, vpage) & ~0xFFF
       if phys >= RAM_MIRROR_PHYS:
@@ -258,7 +276,7 @@ class FastMemWriter:
 
     return self.pages[vpage]
 
-  def _chunks(self, addr, length):
+  def _chunks(self, addr: int, length: int):
     """Yields (host_addr, n) pieces that don't cross a page boundary."""
     while length:
       n = min(length, PAGE - (addr & 0xFFF))
@@ -267,7 +285,7 @@ class FastMemWriter:
       length -= n
 
 
-  def read(self, addr, length):
+  def read(self, addr: int, length: int):
     out = b""
     for host, n in self._chunks(addr, length):
       try:
@@ -283,7 +301,7 @@ class FastMemWriter:
 
     return out
 
-  def write(self, addr, data):
+  def write(self, addr: int, data: bytes):
     pos = 0
     for host, n in self._chunks(addr, len(data)):
       try:
@@ -298,7 +316,7 @@ class FastMemWriter:
       pos += n
 
 
-  def write_verified(self, addr, data, label):
+  def write_verified(self, addr: int, data: bytes, label: str):
     self.write(addr, data)
     readback = self.read(addr, len(data))
     if readback != data:
@@ -306,10 +324,10 @@ class FastMemWriter:
 
     print(f"  verified write OK: {label} at 0x{addr:08x} ({len(data)} bytes)")
 
-  def write_float(self, addr, value):
+  def write_float(self, addr: int, value: bytes):
     self.write(addr, struct.pack("<f", value))
 
-  def read_float(self, addr):
+  def read_float(self, addr: int):
     return struct.unpack("<f", self.read(addr, 4))[0]
 
   def close(self):
