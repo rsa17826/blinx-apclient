@@ -82,7 +82,8 @@ class ADDR:
   timeHolderCount = 0x9E3712
   trashMaxHoldCount = 0x9E3710
   DBJUMP_FLAG = 0x1D7CAA
-  TIME_FLAG = 0x1D7F34
+  TIME_UNLOCKED_FLAG = 0x1D7F34
+  TIME_CANDROP_FLAG = 0x1d8118
   lastMapScreen = 0x009E70FC
   gold = 0x009E3740
   button = 0xAFE5D
@@ -552,23 +553,32 @@ class BlinxGlue:
       gdb_rsp.cmd_continue(sock)
 
     timeAvail = 0
+    timeCanDrop = 0
     if inventory.TIME_UNLOCKED["02"]:
       timeAvail |= 0x02
+      timeCanDrop |= 0x01
 
     if inventory.TIME_UNLOCKED["03"]:
       timeAvail |= 0x04
+      timeCanDrop |= 0x20
 
     if inventory.TIME_UNLOCKED["04"]:
       timeAvail |= 0x08
+      timeCanDrop |= 0x04
 
     if inventory.TIME_UNLOCKED["05"]:
       timeAvail |= 0x20
+      timeCanDrop |= 0x10
 
     if inventory.TIME_UNLOCKED["06"]:
       timeAvail |= 0x40
+      timeCanDrop |= 0x02
 
+    # retry
+    timeCanDrop |= 0x08
     inventory.reload()
-    self.mem.write(ADDR.TIME_FLAG, timeAvail.to_bytes(2, byteorder="little"))
+    self.mem.write(ADDR.TIME_CANDROP_FLAG, timeCanDrop.to_bytes(2, byteorder="little"))
+    self.mem.write(ADDR.TIME_UNLOCKED_FLAG, timeAvail.to_bytes(2, byteorder="little"))
     # ANCHOR
     self.mem.write_float(ADDR.gold, (99999))
     # Nothing is unlocked (1-1 included) until the level items arrive.
