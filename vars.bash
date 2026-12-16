@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+# shellcheck disable=SC2034
 SHOP_TRACKER_CAVE=0x1d7c1a
 PITCH=0x00141fb5
 YAW=0x00141fb9
