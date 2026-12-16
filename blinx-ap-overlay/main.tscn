@@ -1,0 +1,199 @@
+[gd_scene format=3 uid="uid://dkkrv3kqb4v1p"]
+
+[ext_resource type="Script" uid="uid://b5unqkmp5j5q4" path="res://main.gd" id="1_ig7tw"]
+[ext_resource type="Texture2D" uid="uid://7o7ivhcg0e5t" path="res://imgs/outfit/00.png" id="2_ryguw"]
+[ext_resource type="Texture2D" uid="uid://nl5nigjmuggy" path="res://imgs/outfit/0a.png" id="3_d13ii"]
+[ext_resource type="Texture2D" uid="uid://cyulsyt3rnkt1" path="res://imgs/outfit/01.png" id="4_1u8w0"]
+[ext_resource type="Texture2D" uid="uid://ct7s2jval5c5d" path="res://imgs/outfit/02.png" id="5_0odxb"]
+[ext_resource type="Texture2D" uid="uid://dtmd1ijmaafd" path="res://imgs/outfit/03.png" id="6_lswn8"]
+[ext_resource type="Texture2D" uid="uid://7o5jgo6ef2hn" path="res://imgs/outfit/04.png" id="7_a6jrf"]
+[ext_resource type="Texture2D" uid="uid://it08uralou5a" path="res://imgs/outfit/05.png" id="8_xuqvo"]
+[ext_resource type="Texture2D" uid="uid://btrph7nk4li3k" path="res://imgs/outfit/06.png" id="9_qsp4k"]
+[ext_resource type="Texture2D" uid="uid://d07gaudh28vcg" path="res://imgs/outfit/07.png" id="10_kq58d"]
+[ext_resource type="Texture2D" uid="uid://c6idfe38uxc0t" path="res://imgs/outfit/08.png" id="11_seu75"]
+[ext_resource type="Texture2D" uid="uid://bnfmijeci7m5o" path="res://imgs/outfit/09.png" id="12_htxhm"]
+[ext_resource type="Texture2D" uid="uid://dfon6goewtadq" path="res://imgs/sweeper/flame/08.png" id="13_jq2sk"]
+[ext_resource type="Texture2D" uid="uid://m1m1t5af3qam" path="res://imgs/sweeper/water/09.png" id="14_4k2k6"]
+[ext_resource type="Texture2D" uid="uid://cg5xsjqpohuh" path="res://imgs/sweeper/sand/0a.png" id="15_0rl1p"]
+[ext_resource type="Texture2D" uid="uid://deya13318uqh" path="res://imgs/sweeper/t1/00.png" id="16_ok6jj"]
+[ext_resource type="Texture2D" uid="uid://dhv2pfur5kp2b" path="res://imgs/sweeper/t2/01.png" id="17_facbu"]
+[ext_resource type="Texture2D" uid="uid://bwrd2sqthtglj" path="res://imgs/sweeper/t2/02.png" id="18_b1qrp"]
+[ext_resource type="Texture2D" uid="uid://b5qffbsknhbew" path="res://imgs/sweeper/t2/03.png" id="19_come4"]
+[ext_resource type="Texture2D" uid="uid://cahf4oo0bbqfl" path="res://imgs/sweeper/t2/04.png" id="20_h8e4i"]
+[ext_resource type="Texture2D" uid="uid://dfp3ionq1t8y8" path="res://imgs/sweeper/t3/05.png" id="21_4lmeg"]
+[ext_resource type="Texture2D" uid="uid://bol3u63783hq6" path="res://imgs/sweeper/t3/06.png" id="22_0cp0l"]
+[ext_resource type="Texture2D" uid="uid://d4du5gr1gphfq" path="res://imgs/time/02.png" id="23_a6jrf"]
+[ext_resource type="Texture2D" uid="uid://cnusn56erp0r3" path="res://imgs/time/03.png" id="24_xuqvo"]
+[ext_resource type="Texture2D" uid="uid://bdonft2i73n7s" path="res://imgs/time/04.png" id="25_qsp4k"]
+[ext_resource type="Texture2D" uid="uid://d1r58j7prlg80" path="res://imgs/time/05.png" id="26_kq58d"]
+[ext_resource type="Texture2D" uid="uid://dc4ivnnhx7c7e" path="res://imgs/time/06.png" id="27_seu75"]
+[ext_resource type="Texture2D" uid="uid://dcrf3d8axbu6" path="res://imgs/trash/4d.png" id="28_kq58d"]
+[ext_resource type="Texture2D" uid="uid://cfaqtu4cb737e" path="res://imgs/trash/4f.png" id="29_seu75"]
+[ext_resource type="Texture2D" uid="uid://cit44r673joop" path="res://imgs/trash/54.png" id="30_htxhm"]
+
+[node name="Control" type="Control" unique_id=1344980137]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ig7tw")
+
+[node name="GridContainer3" type="GridContainer" parent="." unique_id=1411286895]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+columns = 2
+
+[node name="outfits" type="GridContainer" parent="GridContainer3" unique_id=414177806]
+layout_mode = 2
+columns = 6
+
+[node name="TextureRect" type="TextureRect" parent="GridContainer3/outfits" unique_id=463886832]
+layout_mode = 2
+texture = ExtResource("2_ryguw")
+
+[node name="TextureRect2" type="TextureRect" parent="GridContainer3/outfits" unique_id=1033923801]
+layout_mode = 2
+texture = ExtResource("3_d13ii")
+
+[node name="TextureRect3" type="TextureRect" parent="GridContainer3/outfits" unique_id=592831580]
+layout_mode = 2
+texture = ExtResource("4_1u8w0")
+
+[node name="TextureRect4" type="TextureRect" parent="GridContainer3/outfits" unique_id=1674079026]
+layout_mode = 2
+texture = ExtResource("5_0odxb")
+
+[node name="TextureRect5" type="TextureRect" parent="GridContainer3/outfits" unique_id=1908450843]
+layout_mode = 2
+texture = ExtResource("6_lswn8")
+
+[node name="TextureRect6" type="TextureRect" parent="GridContainer3/outfits" unique_id=270414917]
+layout_mode = 2
+texture = ExtResource("7_a6jrf")
+
+[node name="TextureRect7" type="TextureRect" parent="GridContainer3/outfits" unique_id=234646225]
+layout_mode = 2
+texture = ExtResource("8_xuqvo")
+
+[node name="TextureRect8" type="TextureRect" parent="GridContainer3/outfits" unique_id=619182392]
+layout_mode = 2
+texture = ExtResource("9_qsp4k")
+
+[node name="TextureRect9" type="TextureRect" parent="GridContainer3/outfits" unique_id=1726006979]
+layout_mode = 2
+texture = ExtResource("10_kq58d")
+
+[node name="TextureRect10" type="TextureRect" parent="GridContainer3/outfits" unique_id=824814719]
+layout_mode = 2
+texture = ExtResource("11_seu75")
+
+[node name="TextureRect11" type="TextureRect" parent="GridContainer3/outfits" unique_id=931223049]
+layout_mode = 2
+texture = ExtResource("12_htxhm")
+
+[node name="time" type="GridContainer" parent="GridContainer3" unique_id=808622883]
+layout_mode = 2
+columns = 6
+
+[node name="TextureRect" type="TextureRect" parent="GridContainer3/time" unique_id=483112626]
+layout_mode = 2
+texture = ExtResource("23_a6jrf")
+
+[node name="TextureRect2" type="TextureRect" parent="GridContainer3/time" unique_id=1195647601]
+layout_mode = 2
+texture = ExtResource("24_xuqvo")
+
+[node name="TextureRect3" type="TextureRect" parent="GridContainer3/time" unique_id=524400695]
+layout_mode = 2
+texture = ExtResource("25_qsp4k")
+
+[node name="TextureRect4" type="TextureRect" parent="GridContainer3/time" unique_id=1614453734]
+layout_mode = 2
+texture = ExtResource("26_kq58d")
+
+[node name="TextureRect5" type="TextureRect" parent="GridContainer3/time" unique_id=620162282]
+layout_mode = 2
+texture = ExtResource("27_seu75")
+
+[node name="sweepers" type="HBoxContainer" parent="GridContainer3" unique_id=1938770417]
+layout_mode = 2
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="GridContainer3/sweepers" unique_id=710039621]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer3" unique_id=882451251]
+layout_mode = 2
+texture = ExtResource("16_ok6jj")
+
+[node name="VBoxContainer4" type="VBoxContainer" parent="GridContainer3/sweepers" unique_id=371343114]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer4" unique_id=1420681679]
+layout_mode = 2
+texture = ExtResource("17_facbu")
+
+[node name="TextureRect2" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer4" unique_id=1858037199]
+layout_mode = 2
+texture = ExtResource("18_b1qrp")
+
+[node name="TextureRect3" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer4" unique_id=1175085007]
+layout_mode = 2
+texture = ExtResource("19_come4")
+
+[node name="TextureRect4" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer4" unique_id=1675578432]
+layout_mode = 2
+texture = ExtResource("20_h8e4i")
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="GridContainer3/sweepers" unique_id=223638799]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer2" unique_id=1539016816]
+layout_mode = 2
+texture = ExtResource("15_0rl1p")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GridContainer3/sweepers" unique_id=461029863]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer" unique_id=2133521637]
+layout_mode = 2
+texture = ExtResource("13_jq2sk")
+
+[node name="VBoxContainer6" type="VBoxContainer" parent="GridContainer3/sweepers" unique_id=1732590038]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer6" unique_id=1537004081]
+layout_mode = 2
+texture = ExtResource("14_4k2k6")
+
+[node name="VBoxContainer5" type="VBoxContainer" parent="GridContainer3/sweepers" unique_id=199519758]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer5" unique_id=1278968445]
+layout_mode = 2
+texture = ExtResource("21_4lmeg")
+
+[node name="TextureRect2" type="TextureRect" parent="GridContainer3/sweepers/VBoxContainer5" unique_id=1840378286]
+layout_mode = 2
+texture = ExtResource("22_0cp0l")
+
+[node name="time2" type="GridContainer" parent="GridContainer3" unique_id=816142820]
+layout_mode = 2
+columns = 6
+
+[node name="TextureRect" type="TextureRect" parent="GridContainer3/time2" unique_id=828903947]
+layout_mode = 2
+texture = ExtResource("28_kq58d")
+stretch_mode = 3
+
+[node name="TextureRect2" type="TextureRect" parent="GridContainer3/time2" unique_id=933404869]
+layout_mode = 2
+texture = ExtResource("29_seu75")
+stretch_mode = 3
+
+[node name="TextureRect3" type="TextureRect" parent="GridContainer3/time2" unique_id=1507769272]
+layout_mode = 2
+texture = ExtResource("30_htxhm")
+stretch_mode = 3
