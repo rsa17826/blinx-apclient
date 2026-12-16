@@ -6,4 +6,4 @@ func _init() -> void:
   global.greyable.append(self)
 
 func update():
-  self.use_parent_material = global.lastText[group][id]
+  self.use_parent_material = global.I[group][id]
