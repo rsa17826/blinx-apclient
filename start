@@ -51,8 +51,9 @@ fi
 if test -n "${2-}"; then
   pushd ./blinx-ap-overlay || exit 1
   godot-newest ./blinx-ap-overlay &
+  id=$?
   popd || exit 1
-  exec ./ap_client.py $PITCH $YAW \
+  ./ap_client.py $PITCH $YAW \
     --server "${1:-"ap.localhost"}" \
     --game blinx \
     --mask-addr $LEVEL_SELECT_GATE_CAVE \
@@ -62,6 +63,7 @@ if test -n "${2-}"; then
     --write-deathlink $WRITE_DEATHLINK \
     --detect-deathlink $DETECT_DEATHLINK \
     --death-link
+  kill $id
 fi
 
 exec python start-mouse_hook_fast.py $PITCH $YAW
