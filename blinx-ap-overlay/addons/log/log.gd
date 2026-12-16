@@ -590,15 +590,11 @@ static func err(...msgs) -> void:
   print_rich("[color=red][ERR][/color]: " + log_prefix(get_stack(), true) + " - ".join(msgs.map(coloritem)))
   logToFile("[color=red][ERR][/color]: " + log_prefix(get_stack(), true) + " - ".join(msgs.map(coloritem)))
   var m = log.to_printable(msgs, {stack=get_stack(), newlines=true, pretty=false})
-  if not Engine.is_editor_hint():
-    ToastParty.error(m)
   push_error(m)
 
 static func error(...msgs) -> void:
   print_rich("[color=red][ERR][/color]: " + log_prefix(get_stack(), true) + " - ".join(msgs.map(coloritem)))
   var m = log.to_printable(msgs, {stack=get_stack(), newlines=true, pretty=false})
-  if not Engine.is_editor_hint():
-    ToastParty.error(m)
   push_error(m)
 
 static func logToFile(m): return
