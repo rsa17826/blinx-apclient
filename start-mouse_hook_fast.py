@@ -36,14 +36,41 @@ PITCH_MAX = 1.5
 
 # When the byte at RESET_WATCH_ADDR changes to RESET_WATCH_VALUE, the view is reset to pitch 0 / yaw 0.
 # 89 is when in level
-IS_RESTARTING_LEVEL_WATCH_ADDR = 0x00509728
 IS_RESTARTING_LEVEL_WATCH_VALUE = 0x09
-IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987C
 IS_ENTERING_LEVEL_WATCH_VALUE = 0x89
 
-# 0x9E70F0
-MAP_LEVEL = 0x9E70F0
-MAP_SCREEN = 0x009E70FC
+
+@final
+class ADDR:
+  SHOP_TRACKER_CAVE = 0x1d7c1a
+  PITCH = 0x00141fb5
+  YAW = 0x00141fb9
+  PI = 0x00141fbd
+  LEVEL_SELECT_GATE_CAVE = 0x1d7e78
+  COLLECT_TRACKER_CAVE = 0x1d7b80
+  DBJUMP_CAVE = 0x1d7caa
+  DBJUMP_FLAG = 0x1d7caa
+  TIME_CAVE = 0x1d7f34
+  DEATHLINK_CAVE = 0x1d7ffc
+  WRITE_DEATHLINK = 0x1d7ffc
+  DETECT_DEATHLINK = 1933312
+  CUTSCENE_GATE_CAVE = 0x1d80e6
+  CRYSTAL_BLOCK_CAVE = 0x1d8118
+  RETRY_HOLDER_COUNT = 0x9e370d
+  TIME_HOLDER_COUNT = 0x9e3712
+  TRASH_MAX_HOLD_COUNT = 0x9e3712
+  TIME_UNLOCKED_FLAG = 0x1d7f34
+  TIME_CANDROP_FLAG = 0x1d8118
+  LAST_MAP_SCREEN = 0x009e70fc
+  GOLD_ADDR = 0x009e3740
+  BUTTON_ADDR = 0xafe5d
+  LEVEL_UNLOCKED_ADDR = 0x009e4780
+  LEVEL_IS_NEW_ADDR = 0x9e4764
+  LEVEL_BEST_TIME_BASE = 0x9e4758
+  IS_RESTARTING_LEVEL_WATCH_ADDR = 0x00509728
+  IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987c
+  SELECTED_LEVEL_ID = 0x9e70f0
+
 
 LEVEL_LOOK_MAP = {
   "0": {"pitch": 0.30900000000000016, "yaw": 3.060000000000038},
@@ -61,7 +88,7 @@ LEVEL_LOOK_MAP = {
   "6": {"pitch": 0.3390000000000003, "yaw": 1.6998146928204925},
   "6": {"pitch": 0.4409999994635584, "yaw": -0.8549999998956945}, # fdm+dbj
   # "4+3": {"pitch": 0.16500000000000026, "yaw": -0.5063706143590387},
-  "7": {"pitch": 0.16500000000000026, "yaw": -0.5063706143590387},
+  "7": {"pitch": 0.3450000000000004, "yaw": 0.8646293856409724},
   # "4+4": {"pitch": 0.3120000000000004, "yaw": 0.24962938564094728},
   "8": {"pitch": 0.3120000000000004, "yaw": 0.24962938564094728},
   # "8+0": {"pitch": 0.4500000000000005, "yaw": -2.634555921538585},
@@ -249,11 +276,11 @@ def main(_args: Iterable[str] | None = None):
 
   def flush_loop():
     interval = 1.0 / args.rate
-    is_restarting_level_last_watch = writer.read(IS_RESTARTING_LEVEL_WATCH_ADDR, 1)[0]
-    is_entering_level_last_watch = writer.read(IS_ENTERING_LEVEL_WATCH_ADDR, 1)[0]
+    is_restarting_level_last_watch = writer.read(ADDR.IS_RESTARTING_LEVEL_WATCH_ADDR, 1)[0]
+    is_entering_level_last_watch = writer.read(ADDR.IS_ENTERING_LEVEL_WATCH_ADDR, 1)[0]
     while not stop_event.wait(interval):
-      is_restarting_level_watch = writer.read(IS_RESTARTING_LEVEL_WATCH_ADDR, 1)[0]
-      is_entering_level_watch = writer.read(IS_ENTERING_LEVEL_WATCH_ADDR, 1)[0]
+      is_restarting_level_watch = writer.read(ADDR.IS_RESTARTING_LEVEL_WATCH_ADDR, 1)[0]
+      is_entering_level_watch = writer.read(ADDR.IS_ENTERING_LEVEL_WATCH_ADDR, 1)[0]
       # print(watch, RESET_WATCH_VALUE)
       # NOTE update when exiting level so it is set when entering next level
       if is_entering_level_watch != IS_ENTERING_LEVEL_WATCH_VALUE and (is_entering_level_last_watch != IS_ENTERING_LEVEL_WATCH_VALUE):
@@ -270,8 +297,8 @@ def main(_args: Iterable[str] | None = None):
         print("is_restarting_level_watch", is_entering_level_watch, is_entering_level_last_watch)
         with state_lock:
           print("level loaded")
-          # level_id = f"{writer.read(MAP_SCREEN, 1)[0]}-{writer.read(MAP_LEVEL, 1)[0]}"
-          level_id = f"{writer.read(MAP_LEVEL, 1)[0]}"
+          # level_id = f"{writer.read(ADDR.MAP_SCREEN, 1)[0]}-{writer.read(ADDR.SELECTED_LEVEL_ID, 1)[0]}"
+          level_id = f"{writer.read(ADDR.SELECTED_LEVEL_ID, 1)[0]}"
           print(level_id, "level_idlevel_idlevel_id")
           state["pitch"], state["yaw"] = LEVEL_LOOK_MAP[level_id]["pitch"], LEVEL_LOOK_MAP[level_id]["yaw"]
           state["dirty"] = True

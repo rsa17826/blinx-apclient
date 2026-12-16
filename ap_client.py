@@ -51,12 +51,11 @@ LEVEL_LABELS = {level_id: label for label, level_id in LEVEL_IDS.items()}
 LEVEL_ITEM_RE = re.compile(r"level:([1-8])-([1-4])")
 LEVEL_COUNT = 36
 COLLECT_ARRAY_BYTES = 24
-ENABLE_BUTTON = bytes.fromhex("752c")
-DISABLE_BUTTON = bytes.fromhex("eb2c")
+ENABLE_BUTTON_ADDR = bytes.fromhex("752c")
+DISABLE_BUTTON_ADDR = bytes.fromhex("eb2c")
 
 # Fastest-time records: one 0x2c-byte record per level id, the first dword is the fastest
 # time (0 = not beaten). Level id 36 is "9-1".
-BEST_TIME_BASE = 0x9E4758
 BEST_TIME_STRIDE = 0x2C
 BEST_TIME_COUNT = 37
 LEVEL_ORDER = [f"{w}-{s}" for w in range(1, 9) for s in range(1, 5)] + ["9-1"]
@@ -68,7 +67,7 @@ SHOP_UPGRADES = {1: "upg:retryHolder", 2: "upg:timeHolder", 3: "upg:moreTrash"}
 SHOP_SWEEPER_KIND = 0x10
 # sweeper variant id (the event's arg) -> sweeper item name
 SWEEPER_TYPES = {1: "t2", 2: "t2", 3: "t2", 4: "t2", 5: "t3", 6: "t3", 8: "flame", 9: "water", 0xA: "sand"}
-# value of ADDR.lastMapScreen -> shop number. Fill in as you learn the values: the client prints
+# value of ADDR.LAST_MAP_SCREEN -> shop number. Fill in as you learn the values: the client prints
 # the value it saw whenever a purchase happens on a screen that isn't listed here.
 SHOP_SCREENS: dict[int, int] = {0: 1, 1: 2, 2: 3, 8: 8, 7: 7, 5: 6, 3: 5, 4: 4, 9: 9}
 
@@ -78,15 +77,34 @@ from typing import final
 
 @final
 class ADDR:
-  retryHolderCount = 0x9E370D
-  timeHolderCount = 0x9E3712
-  trashMaxHoldCount = 0x9E3710
-  DBJUMP_FLAG = 0x1D7CAA
-  TIME_UNLOCKED_FLAG = 0x1D7F34
+  SHOP_TRACKER_CAVE = 0x1d7c1a
+  PITCH = 0x00141fb5
+  YAW = 0x00141fb9
+  PI = 0x00141fbd
+  LEVEL_SELECT_GATE_CAVE = 0x1d7e78
+  COLLECT_TRACKER_CAVE = 0x1d7b80
+  DBJUMP_CAVE = 0x1d7caa
+  DBJUMP_FLAG = 0x1d7caa
+  TIME_CAVE = 0x1d7f34
+  DEATHLINK_CAVE = 0x1d7ffc
+  WRITE_DEATHLINK = 0x1d7ffc
+  DETECT_DEATHLINK = 1933312
+  CUTSCENE_GATE_CAVE = 0x1d80e6
+  CRYSTAL_BLOCK_CAVE = 0x1d8118
+  RETRY_HOLDER_COUNT = 0x9e370d
+  TIME_HOLDER_COUNT = 0x9e3712
+  TRASH_MAX_HOLD_COUNT = 0x9e3712
+  TIME_UNLOCKED_FLAG = 0x1d7f34
   TIME_CANDROP_FLAG = 0x1d8118
-  lastMapScreen = 0x009E70FC
-  gold = 0x009E3740
-  button = 0xAFE5D
+  LAST_MAP_SCREEN = 0x009e70fc
+  GOLD_ADDR = 0x009e3740
+  BUTTON_ADDR = 0xafe5d
+  LEVEL_UNLOCKED_ADDR = 0x009e4780
+  LEVEL_IS_NEW_ADDR = 0x9e4764
+  LEVEL_BEST_TIME_BASE = 0x9e4758
+  IS_RESTARTING_LEVEL_WATCH_ADDR = 0x00509728
+  IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987c
+  SELECTED_LEVEL_ID = 0x9e70f0
 
 
 def levelNameToIndex(w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], remap: bool) -> int:
@@ -541,15 +559,15 @@ class BlinxGlue:
 
   def resyncStats(self):
     levels: set[int] = self.unlocked_levels()
-    self.mem.write(ADDR.retryHolderCount, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
-    self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
-    self.mem.write(ADDR.trashMaxHoldCount, (10 if self.moreTrash else 5).to_bytes(2, byteorder="little"))
+    self.mem.write(ADDR.RETRY_HOLDER_COUNT, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
+    self.mem.write(ADDR.TIME_HOLDER_COUNT, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
+    self.mem.write(ADDR.TRASH_MAX_HOLD_COUNT, (10 if self.moreTrash else 5).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.DBJUMP_FLAG, (self.moveDbjump).to_bytes(2, byteorder="little"))
-    if self.mem.read(ADDR.button, 2) != ENABLE_BUTTON if self.canUseButton else DISABLE_BUTTON:
+    if self.mem.read(ADDR.BUTTON_ADDR, 2) != ENABLE_BUTTON_ADDR if self.canUseButton else DISABLE_BUTTON_ADDR:
       # NOTE xemu is caching instructions so a normal mem.write doesn't work, this forces it to reload the instructions correctly
       import gdb_rsp
       sock = gdb_rsp.connect()
-      gdb_rsp.write_memory(sock, ADDR.button, ENABLE_BUTTON if self.canUseButton else DISABLE_BUTTON)
+      gdb_rsp.write_memory(sock, ADDR.BUTTON_ADDR, ENABLE_BUTTON_ADDR if self.canUseButton else DISABLE_BUTTON_ADDR)
       gdb_rsp.cmd_continue(sock)
 
     timeAvail = 0
@@ -580,17 +598,17 @@ class BlinxGlue:
     self.mem.write(ADDR.TIME_CANDROP_FLAG, timeCanDrop.to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.TIME_UNLOCKED_FLAG, timeAvail.to_bytes(2, byteorder="little"))
     # ANCHOR
-    self.mem.write_float(ADDR.gold, (99999))
+    self.mem.write_float(ADDR.GOLD_ADDR, (99999))
     # Nothing is unlocked (1-1 included) until the level items arrive.
     self.mem.write(self.mask_addr, bytes(8))
     # unlock all levels
     for id in range(0, 35):
-      addr = 0x009E4780 + id * 0x2C
+      addr = ADDR.LEVEL_UNLOCKED_ADDR + id * 0x2C
       self.mem.write(addr, (1).to_bytes(2, byteorder="little"))
 
     # mark levels as new if the level is really unlocked
     for id in range(0, 35):
-      addr = 0x9E4764 + id * 0x2C
+      addr = ADDR.LEVEL_IS_NEW_ADDR + id * 0x2C
       self.mem.write(addr, (0 if id in levels else 1).to_bytes(2, byteorder="little"))
 
 
@@ -671,19 +689,19 @@ class BlinxGlue:
           if self.retryHolderCount < 250:
             self.retryHolderCount += 1
 
-          self.mem.write(ADDR.retryHolderCount, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
+          self.mem.write(ADDR.RETRY_HOLDER_COUNT, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
           return
 
         case "upg:timeHolder":
           if self.timeHolderCount < 250:
             self.timeHolderCount += 1
 
-          self.mem.write(ADDR.timeHolderCount, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
+          self.mem.write(ADDR.TIME_HOLDER_COUNT, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
           return
 
         case "upg:moreTrash":
           self.moreTrash = True
-          self.mem.write(ADDR.trashMaxHoldCount, (10).to_bytes(2, byteorder="little"))
+          self.mem.write(ADDR.TRASH_MAX_HOLD_COUNT, (10).to_bytes(2, byteorder="little"))
           return
 
 
@@ -715,12 +733,12 @@ class BlinxGlue:
 
   def markLevelNew(self, w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], new: Literal[1] | Literal[0]) -> None:
     id = levelNameToIndex(w, l, remap=True)
-    addr = 0x9E4764 + id * 0x2C
+    addr = ADDR.LEVEL_IS_NEW_ADDR + id * 0x2C
     self.mem.write(addr, new.to_bytes(2, byteorder="little"))
 
   def lockLevel(self, w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], locked: Literal[1] | Literal[0]) -> None:
     id = levelNameToIndex(w, l, remap=True)
-    addr = 0x009E4780 + id * 0x2C
+    addr = ADDR.LEVEL_UNLOCKED_ADDR + id * 0x2C
     self.mem.write(addr, locked.to_bytes(2, byteorder="little"))
 
   def ensure_game(self):
@@ -788,8 +806,8 @@ class BlinxGlue:
       current_mask = int.from_bytes(self.mem.read(self.mask_addr, 8), "little")
       collected = self.mem.read(self.collect_addr, COLLECT_ARRAY_BYTES)
       shop_header = self.mem.read(self.shop_addr, 4 + SHOP_RING_WORDS * 2)
-      map_screen = int.from_bytes(self.mem.read(ADDR.lastMapScreen, 4), "little")
-      best_times = self.mem.read(BEST_TIME_BASE, BEST_TIME_COUNT * BEST_TIME_STRIDE)
+      map_screen = int.from_bytes(self.mem.read(ADDR.LAST_MAP_SCREEN, 4), "little")
+      best_times = self.mem.read(ADDR.LEVEL_BEST_TIME_BASE, BEST_TIME_COUNT * BEST_TIME_STRIDE)
 
     except Exception as err:
       ap_warn(f"game memory read failed ({err}); will reattach1")

@@ -1,6 +1,43 @@
 #!/usr/bin/env bash
 . ./vars.bash
 
+mapfile -t names < <(
+  awk -F= '/^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=/ {
+    name = $1
+    gsub(/[[:space:]]/, "", name)
+    print name
+  }' ./vars.bash
+)
+files=(./ap_client.py ./start-mouse_hook_fast.py)
+for file in "${files[@]}"; do
+  block=$(mktemp)
+  output=$(mktemp)
+
+  {
+    printf 'class ADDR:\n'
+    for name in "${names[@]}"; do
+      printf '  %s = %s\n' "$name" "${!name}"
+    done
+  } >"$block"
+
+  awk -v blockfile="$block" '
+  /^class ADDR[[:space:]]*:[[:space:]]*$/ {
+    while ((getline line < blockfile) > 0) print line
+    close(blockfile)
+    replacing = 1
+    next
+  }
+  replacing && /^[[:space:]]*$/ {
+    replacing = 0
+    print
+    next
+  }
+  !replacing { print }
+' "$file" >"$output" && mv "$output" "$file"
+  rm -f "$block" "$output"
+  chmod +x "$file"
+done
+
 PIDFILE="/tmp/virtual_xbox_controller.pid"
 if test -f "$PIDFILE" && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
   echo "Virtual Xbox controller is already running."
