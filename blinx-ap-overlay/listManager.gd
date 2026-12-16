@@ -12,6 +12,8 @@ func _on_texture_rect_gui_input(event: InputEvent, node: TextureRect, extra_arg_
     while listElem.get_child_count() < len(list):
       var tr := TextureRect.new()
       tr.stretch_mode = TextureRect.StretchMode.STRETCH_KEEP_CENTERED
-      tr.set_script("res://listItem.gd")
+      tr.set_script(preload("res://listItem.gd"))
       tr.texture = node.texture
+      tr.parent = self
+      tr.idx = len(list) - 1
       listElem.add_child(tr)
