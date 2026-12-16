@@ -64,6 +64,7 @@ if test -n "${2-}"; then
     --detect-deathlink $DETECT_DEATHLINK \
     --death-link
   kill $id
+  exit 0
 fi
 
 exec python start-mouse_hook_fast.py $PITCH $YAW
