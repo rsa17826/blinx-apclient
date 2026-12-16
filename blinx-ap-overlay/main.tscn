@@ -116,10 +116,6 @@ script = ExtResource("12_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_ryguw")
 
-[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer/outfits" unique_id=1033923801]
-layout_mode = 2
-texture = ExtResource("3_d13ii")
-
 [node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer/outfits" unique_id=592831580]
 layout_mode = 2
 texture = ExtResource("4_1u8w0")
@@ -155,6 +151,10 @@ texture = ExtResource("11_seu75")
 [node name="TextureRect11" type="TextureRect" parent="HBoxContainer/VBoxContainer/outfits" unique_id=931223049]
 layout_mode = 2
 texture = ExtResource("12_htxhm")
+
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer/outfits" unique_id=1033923801]
+layout_mode = 2
+texture = ExtResource("3_d13ii")
 
 [node name="sweepers" type="HBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=1938770417]
 layout_mode = 2
@@ -226,3 +226,14 @@ texture = ExtResource("22_0cp0l")
 [connection signal="gui_input" from="HBoxContainer/time/items/TextureRect3" to="HBoxContainer/time" method="_on_texture_rect_gui_input" binds= ["04"]]
 [connection signal="gui_input" from="HBoxContainer/time/items/TextureRect4" to="HBoxContainer/time" method="_on_texture_rect_gui_input" binds= ["05"]]
 [connection signal="gui_input" from="HBoxContainer/time/items/TextureRect5" to="HBoxContainer/time" method="_on_texture_rect_gui_input" binds= ["06"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["00"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect3" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["01"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect4" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["02"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect5" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["03"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect6" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["04"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect7" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["05"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect8" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["06"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect9" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["07"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect10" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["08"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect11" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["09"]]
+[connection signal="gui_input" from="HBoxContainer/VBoxContainer/outfits/TextureRect2" to="HBoxContainer/VBoxContainer/outfits" method="_on_texture_rect_gui_input" binds= ["0a"]]
