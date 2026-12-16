@@ -246,7 +246,7 @@ class ArchipelagoClient:
         # The DataPackage reply is larger than websockets' default 1 MiB frame limit.
         async with websockets.connect(url, max_size=None) as ws:
           connected = True
-          self.ws: websockets.ClientConnection|None = ws
+          self.ws: websockets.ClientConnection | None = ws
           self.state["use_wss"] = scheme == "wss"
           self.save()
           ap_log(f"WebSocket connection established ({scheme}). Awaiting {paint('RoomInfo', 'green')} from server...")
@@ -566,6 +566,7 @@ class BlinxGlue:
     if self.mem.read(ADDR.BUTTON_ADDR, 2) != ENABLE_BUTTON_ADDR if self.canUseButton else DISABLE_BUTTON_ADDR:
       # NOTE xemu is caching instructions so a normal mem.write doesn't work, this forces it to reload the instructions correctly
       import gdb_rsp
+
       sock = gdb_rsp.connect()
       gdb_rsp.write_memory(sock, ADDR.BUTTON_ADDR, ENABLE_BUTTON_ADDR if self.canUseButton else DISABLE_BUTTON_ADDR)
       gdb_rsp.cmd_continue(sock)
@@ -883,6 +884,10 @@ class BlinxGlue:
 
 
     await self.send_locations_by_name(names)
+    if len(names) == 41:
+      # NOTE all levels beat
+      await self.client.send_status_update(30)
+
 
   def shop_location_name(self, kind, arg, map_screen):
     shop = SHOP_SCREENS.get(map_screen)
