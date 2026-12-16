@@ -402,7 +402,27 @@ func clearLow(v):
   return v
 # local game only data
 
-var I: Dictionary[String, Variant] = {"seq": - 1}
+var I: Dictionary[String, Variant] = {"seq": - 1, "trash": [], "outfit": "00", "time": [], "unlocked": {
+  "sweeper": {
+    "t1": true,
+"t2": false,
+"t3": false,
+"sand": false,
+"flame": false,
+"water": false,
+  }
+  , "trash": {
+    "4d": false,
+  "4f": false,
+  "54": false,
+  }, "time": {
+  "02": false,
+  "03": false,
+  "04": false,
+  "05": false,
+  "06": false,
+}
+}}
 var greyable: Array = []
 func checkFile():
   var newText = file.read("res://inventory.json")

@@ -59,6 +59,7 @@ layout_mode = 2
 [node name="trash" type="VBoxContainer" parent="HBoxContainer/VBoxContainer2" unique_id=1235921849]
 layout_mode = 2
 script = ExtResource("2_seu75")
+key = "trash"
 
 [node name="items" type="HBoxContainer" parent="HBoxContainer/VBoxContainer2/trash" unique_id=298973481]
 layout_mode = 2
@@ -98,6 +99,7 @@ columns = 2
 [node name="time" type="VBoxContainer" parent="HBoxContainer/VBoxContainer2" unique_id=873213181]
 layout_mode = 2
 script = ExtResource("2_seu75")
+key = "time"
 
 [node name="items" type="HBoxContainer" parent="HBoxContainer/VBoxContainer2/time" unique_id=86178459]
 layout_mode = 2
@@ -213,6 +215,7 @@ texture = ExtResource("16_ok6jj")
 script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "00"
+checkId = "t1"
 
 [node name="VBoxContainer4" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/sweepers" unique_id=371343114]
 layout_mode = 2
@@ -224,6 +227,7 @@ texture = ExtResource("17_facbu")
 script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "01"
+checkId = "t2"
 
 [node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer/sweepers/VBoxContainer4" unique_id=1858037199]
 material = ExtResource("24_4k2k6")
@@ -232,6 +236,7 @@ texture = ExtResource("18_b1qrp")
 script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "02"
+checkId = "t2"
 
 [node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer/sweepers/VBoxContainer4" unique_id=1175085007]
 material = ExtResource("24_4k2k6")
@@ -240,6 +245,7 @@ texture = ExtResource("19_come4")
 script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "03"
+checkId = "t2"
 
 [node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer/sweepers/VBoxContainer4" unique_id=1675578432]
 material = ExtResource("24_4k2k6")
@@ -248,6 +254,7 @@ texture = ExtResource("20_h8e4i")
 script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "04"
+checkId = "t2"
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/sweepers" unique_id=223638799]
 layout_mode = 2
@@ -257,7 +264,9 @@ material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("15_0rl1p")
 script = ExtResource("5_0rl1p")
-group = "0a"
+group = "sweeper"
+id = "0a"
+checkId = "sand"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/sweepers" unique_id=461029863]
 layout_mode = 2
@@ -269,6 +278,7 @@ texture = ExtResource("13_jq2sk")
 script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "08"
+checkId = "flame"
 
 [node name="VBoxContainer6" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/sweepers" unique_id=1732590038]
 layout_mode = 2
@@ -280,6 +290,7 @@ texture = ExtResource("14_4k2k6")
 script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "09"
+checkId = "water"
 
 [node name="VBoxContainer5" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/sweepers" unique_id=199519758]
 layout_mode = 2
@@ -291,6 +302,7 @@ texture = ExtResource("21_4lmeg")
 script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "04"
+checkId = "t3"
 
 [node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer/sweepers/VBoxContainer5" unique_id=1840378286]
 material = ExtResource("24_4k2k6")
@@ -299,6 +311,7 @@ texture = ExtResource("22_0cp0l")
 script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "05"
+checkId = "t3"
 
 [connection signal="gui_input" from="HBoxContainer/VBoxContainer2/trash/items/TextureRect" to="HBoxContainer/VBoxContainer2/trash" method="_on_texture_rect_gui_input" flags=18 binds= ["4d"]]
 [connection signal="gui_input" from="HBoxContainer/VBoxContainer2/trash/items/TextureRect2" to="HBoxContainer/VBoxContainer2/trash" method="_on_texture_rect_gui_input" flags=18 binds= ["4f"]]

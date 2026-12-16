@@ -612,6 +612,7 @@ class BlinxGlue:
       addr = ADDR.LEVEL_IS_NEW_ADDR + id * 0x2C
       self.mem.write(addr, (0 if id in levels else 1).to_bytes(2, byteorder="little"))
 
+    inventory.checkUpdate()
 
   def new_item(self, index, name, item):
     try:

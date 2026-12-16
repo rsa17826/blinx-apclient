@@ -81,7 +81,7 @@ LEVEL_LOOK_MAP = {
   # "0-3": {"pitch": 0.21000000000000024, "yaw": 2.889000000000081},
   "3": {"pitch": 0.17100000000000015, "yaw": -0.9641853071795303},
   # "0+4": {"pitch": 0.17100000000000015, "yaw": -0.9641853071795303},
-  "4":  {"pitch": 0.37200000000000033, "yaw": -2.0321853071795406},
+  "4": {"pitch": 0.37200000000000033, "yaw": -2.0321853071795406},
   # "4+0": {"pitch": 0.29700000000000026, "yaw": -2.761185307179523},
   "5": {"pitch": 0.7260000000000006, "yaw": 2.2140000000000306},
   # "4+1": {"pitch": 0.3390000000000003, "yaw": 1.6998146928204925},
@@ -283,11 +283,11 @@ def main(_args: Iterable[str] | None = None):
       is_entering_level_watch = writer.read(ADDR.IS_ENTERING_LEVEL_WATCH_ADDR, 1)[0]
       # print(watch, RESET_WATCH_VALUE)
       # NOTE update when exiting level so it is set when entering next level
-      if is_entering_level_watch != IS_ENTERING_LEVEL_WATCH_VALUE and (is_entering_level_last_watch != IS_ENTERING_LEVEL_WATCH_VALUE):
+      if is_entering_level_watch != IS_ENTERING_LEVEL_WATCH_VALUE and (is_entering_level_last_watch != is_entering_level_watch):
         if clientConnected:
           import inventory
-
-          inventory.update(inventory.I.get("trash", None), inventory.I.get("time", None))
+          print("asdasdsadasas", is_entering_level_watch, is_entering_level_last_watch)
+          _ = inventory.checkUpdate() or inventory.update()
 
         # NOTE fill max retrys
         writer.write(0x9E370C, writer.read(0x9E370D, 1))
