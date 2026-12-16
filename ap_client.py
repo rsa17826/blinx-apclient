@@ -1006,9 +1006,8 @@ async def main_async(args: argparse.Namespace):
     mouse_hook_args.append("--invert-y")
 
   mouse_task = asyncio.to_thread(start_mouse_hook_fast.main, mouse_hook_args)
-  inventory_task = asyncio.to_thread(inventory.main)
 
-  _ = await asyncio.gather(client.run(), glue.run(), mouse_task, inventory_task)
+  _ = await asyncio.gather(client.run(), glue.run(), mouse_task)
 
 
 def main():

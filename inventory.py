@@ -27,7 +27,9 @@ TIME_UNLOCKED = {
 
 
 def reload():
-  pass
+  with open("./blinx-ap-overlay/inventory.json") as f:
+    I["seq"] += 1
+    json.dump(I, f)
 
 
 import json
@@ -35,9 +37,10 @@ import json
 trash_list = []
 time_list = []
 I = {}
-if os.path.isfile("inventory.json"):
-  with open("inventory.json", "r") as f:
+if os.path.isfile("./blinx-ap-overlay/inventory.json"):
+  with open("./blinx-ap-overlay/inventory.json", "r") as f:
     I = json.load(f)
+    I["seq"] = I.get("seq", 1)
 
 
 def byte_value(value):
@@ -55,12 +58,6 @@ def get_limit(address):
 
   finally:
     mem.close()
-
-
-def update_trash():
-  values = [byte_value(v) for v in trash_list]
-  limit = get_limit(0x9E3710)
-  update(time=(values := values[limit:]))
 
 
 def choose_sweeper(label):

@@ -11,7 +11,9 @@ extends Node
 #
 
 func _ready() -> void:
-  if !InputMap.has_action("quit"): return
+  if !Engine.is_editor_hint(): return
+  checkFile()
+  get_tree().create_timer(5).timeout.connect(checkFile)
   # InputMap.load_from_project_settings()
   # localReady()
 
@@ -399,4 +401,11 @@ func clearLow(v):
       breakpoint
   return v
 # local game only data
-var targetdist := 0.0
+
+var lastText: Dictionary[String, Variant] = {"seq": - 1}
+var greyable: Array = []
+func checkFile():
+  var newText = file.read("res://inventory.json")
+  if newText.seq != lastText.seq:
+    for thing in greyable:
+      thing.update()

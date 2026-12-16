@@ -49,6 +49,9 @@ else
 fi
 
 if test -n "${2-}"; then
+  pushd ./blinx-ap-overlay || exit 1
+  godot-newest ./blinx-ap-overlay &
+  popd || exit 1
   exec ./ap_client.py $PITCH $YAW \
     --server "${1:-"ap.localhost"}" \
     --game blinx \
