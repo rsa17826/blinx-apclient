@@ -34,15 +34,15 @@ local overlay_hidden = hl.window_rule({
 })
 
 -- Start hidden.
-overlay_visible:set_enabled(true)
-overlay_hidden:set_enabled(false)
+overlay_visible:set_enabled(false)
+overlay_hidden:set_enabled(true)
 
--- hl.on("window.active", function(w)
--- 	if w and w.class == "app.xemu.xemu" then
--- 		overlay_hidden:set_enabled(false)
--- 		overlay_visible:set_enabled(true)
--- 	else
--- 		overlay_visible:set_enabled(false)
--- 		overlay_hidden:set_enabled(true)
--- 	end
--- end)
+hl.on("window.active", function(w)
+	if w and (w.class == "app.xemu.xemu" or w.class == "blinx-ap-overlay") then
+		overlay_hidden:set_enabled(false)
+		overlay_visible:set_enabled(true)
+	else
+		overlay_visible:set_enabled(false)
+		overlay_hidden:set_enabled(true)
+	end
+end)

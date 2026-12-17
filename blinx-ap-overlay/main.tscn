@@ -205,7 +205,6 @@ layout_mode = 2
 script = ExtResource("24_0rl1p")
 
 [node name="VBoxContainer3" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/sweepers" unique_id=710039621]
-material = ExtResource("24_4k2k6")
 layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer/sweepers/VBoxContainer3" unique_id=882451251]
