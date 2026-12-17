@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://7o5jgo6ef2hn" path="res://imgs/outfit/04.png" id="7_a6jrf"]
 [ext_resource type="Texture2D" uid="uid://6hanaf1xkp7q" path="res://imgs/moves/i_s_sweeperpack_us1.png" id="7_gngh3"]
 [ext_resource type="Texture2D" uid="uid://it08uralou5a" path="res://imgs/outfit/05.png" id="8_xuqvo"]
+[ext_resource type="Texture2D" uid="uid://c7v3ismka3xcp" path="res://imgs/moves/target1.png" id="9_d2t1y"]
 [ext_resource type="Texture2D" uid="uid://btrph7nk4li3k" path="res://imgs/outfit/06.png" id="9_qsp4k"]
 [ext_resource type="Texture2D" uid="uid://d07gaudh28vcg" path="res://imgs/outfit/07.png" id="10_kq58d"]
 [ext_resource type="Texture2D" uid="uid://c6idfe38uxc0t" path="res://imgs/outfit/08.png" id="11_seu75"]
@@ -194,7 +195,7 @@ layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="moves" type="GridContainer" parent="HBoxContainer/VBoxContainer2" unique_id=787245809]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 119.945)
 layout_mode = 2
 columns = 3
 
@@ -222,7 +223,7 @@ stretch_mode = 3
 unique_name_in_owner = true
 material = ExtResource("24_4k2k6")
 layout_mode = 2
-texture = ExtResource("6_d2t1y")
+texture = ExtResource("9_d2t1y")
 stretch_mode = 3
 
 [node name="moretrash" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=829375700]
