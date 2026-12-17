@@ -53,6 +53,8 @@ LEVEL_COUNT = 36
 COLLECT_ARRAY_BYTES = 24
 ENABLE_BUTTON_ADDR = bytes.fromhex("752c")
 DISABLE_BUTTON_ADDR = bytes.fromhex("eb2c")
+ENABLE_TARGET_ADDR = bytes.fromhex("568b74")
+DISABLE_TARGET_ADDR = bytes.fromhex("33c0c3")
 
 # Fastest-time records: one 0x2c-byte record per level id, the first dword is the fastest
 # time (0 = not beaten). Level id 36 is "9-1".
@@ -105,6 +107,7 @@ class ADDR:
   IS_RESTARTING_LEVEL_WATCH_ADDR = 0x00509728
   IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987c
   SELECTED_LEVEL_ID = 0x9e70f0
+  TARGET_ADDR = 0xb0e00
 
 
 def levelNameToIndex(w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], remap: bool) -> int:
@@ -571,6 +574,13 @@ class BlinxGlue:
 
       sock = gdb_rsp.connect()
       gdb_rsp.write_memory(sock, ADDR.BUTTON_ADDR, ENABLE_BUTTON_ADDR if self.canUseButton else DISABLE_BUTTON_ADDR)
+      gdb_rsp.cmd_continue(sock)
+    if self.mem.read(ADDR.TARGET_ADDR, 2) != ENABLE_TARGET_ADDR if self.canUseButton else DISABLE_TARGET_ADDR:
+      # NOTE xemu is caching instructions so a normal mem.write doesn't work, this forces it to reload the instructions correctly
+      import gdb_rsp
+
+      sock = gdb_rsp.connect()
+      gdb_rsp.write_memory(sock, ADDR.TARGET_ADDR, ENABLE_TARGET_ADDR if self.canUseButton else DISABLE_TARGET_ADDR)
       gdb_rsp.cmd_continue(sock)
 
     timeAvail = 0
