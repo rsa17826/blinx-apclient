@@ -656,7 +656,6 @@ class BlinxGlue:
 
         case "sweeper:t2":
           inventory.SWEEPER_UNLOCKED["t2"] = True
-          # print("TODO can now use sweeper 01/02/03/?04?")
           return
 
         case "sweeper:water":
