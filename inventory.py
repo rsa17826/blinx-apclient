@@ -35,24 +35,8 @@ def reload():
     json.dump(I, f)
 
 
-def checkUpdate():
-  global I
-  with open("./blinx-ap-overlay/inventory.json", "r") as f:
-    newI = json.load(f)
-    if I["seq"] != newI["seq"]:
-      I = newI
-      I["unlocked"] = {"trash": TRASH_UNLOCKED, "sweeper": SWEEPER_UNLOCKED, "time": TIME_UNLOCKED}
-      update()
-      return True
-
-
-  return False
-
-
 import json
 
-trash_list = []
-time_list = []
 I = {}
 if os.path.isfile("./blinx-ap-overlay/inventory.json"):
   with open("./blinx-ap-overlay/inventory.json", "r") as f:
@@ -77,25 +61,25 @@ def get_limit(address):
     mem.close()
 
 
-checkUpdate()
-
-
 def update() -> None:
-  print("UPDATING", I['seq'])
+  # print("UPDATING", I["seq"])
   mem = FastMemWriter()
   try:
-    I["trash"] = trash_list
-    mem.write(0x009E374D, (len(trash_list)).to_bytes(2, byteorder="little"))
-    for i, value in enumerate(trash_list[get_limit(0x9E3710) :][::-1], start=1):
+    mem.write(0x009E374D, (len(I["trash"])).to_bytes(2, byteorder="little"))
+    max = get_limit(0x9E3710)
+    for i, value in enumerate([byte_value(v) for v in I["trash"][:max][::-1]], start=1):
       mem.write(0x009E374D + i, bytes([value]))
 
-    I["time"] = time_list
-    mem.write(0x009E373C, len(time_list).to_bytes(2, byteorder="little"))
-    for i, value in enumerate([byte_value(v) for v in time_list], start=0):
+    max = get_limit(0x9E3710)
+    mem.write(0x009E373C, len(I["time"][:max]).to_bytes(2, byteorder="little"))
+    for i, value in enumerate([byte_value(v) for v in I["time"][:max]], start=0):
       mem.write(0x009E3728 + (i * 2), bytes([value, 0x0A]))
 
     mem.write(0x9E3714, bytes.fromhex(I.get("outfit", "09")))
     mem.write(0x9E374C, bytes.fromhex(I.get("sweeper", "00")))
+
+  except Exception as e:
+    print(e)
 
   finally:
     mem.close()
@@ -103,3 +87,22 @@ def update() -> None:
       json.dump(I, f)
 
 
+
+
+def checkUpdate():
+  global I
+  with open("./blinx-ap-overlay/inventory.json", "r") as f:
+    newI = json.load(f)
+    unlocks = {"trash": TRASH_UNLOCKED, "sweeper": SWEEPER_UNLOCKED, "time": TIME_UNLOCKED}
+    print(unlocks, "unlocks", newI)
+    if I["seq"] != newI["seq"] or I["unlocked"] != unlocks:
+      I = newI
+      I["unlocked"] = unlocks
+      update()
+      return True
+
+
+  return False
+
+
+checkUpdate()

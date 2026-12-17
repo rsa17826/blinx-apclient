@@ -283,16 +283,32 @@ def main(_args: Iterable[str] | None = None):
       is_entering_level_watch = writer.read(ADDR.IS_ENTERING_LEVEL_WATCH_ADDR, 1)[0]
       # print(watch, RESET_WATCH_VALUE)
       # NOTE update when exiting level so it is set when entering next level
-      if is_entering_level_watch != IS_ENTERING_LEVEL_WATCH_VALUE and (is_entering_level_last_watch != is_entering_level_watch):
+      isRestarting = is_restarting_level_watch == IS_RESTARTING_LEVEL_WATCH_VALUE
+      wasRestarting = is_restarting_level_last_watch == IS_RESTARTING_LEVEL_WATCH_VALUE
+      isEntering = is_entering_level_watch == IS_ENTERING_LEVEL_WATCH_VALUE
+      wasEntering = is_entering_level_last_watch == IS_ENTERING_LEVEL_WATCH_VALUE
+      if isRestarting and not wasRestarting or isEntering and not wasEntering:
+        print(is_entering_level_watch, "is_entering_level_watch", clientConnected)
+
+      if not isEntering and wasEntering:
         if clientConnected:
           import inventory
+
           print("asdasdsadasas", is_entering_level_watch, is_entering_level_last_watch)
-          _ = inventory.checkUpdate() or inventory.update()
+          inventory.checkUpdate()
+          inventory.update()
 
         # NOTE fill max retrys
         writer.write(0x9E370C, writer.read(0x9E370D, 1))
 
-      if is_restarting_level_watch == IS_RESTARTING_LEVEL_WATCH_VALUE and (is_restarting_level_last_watch != IS_RESTARTING_LEVEL_WATCH_VALUE) or is_entering_level_watch == IS_ENTERING_LEVEL_WATCH_VALUE and (is_entering_level_last_watch != IS_ENTERING_LEVEL_WATCH_VALUE):
+      if isRestarting and not wasRestarting or isEntering and not wasEntering:
+        if clientConnected:
+          import inventory
+
+          print("asdasdsadasas", is_entering_level_watch, is_entering_level_last_watch, "zzz")
+          inventory.checkUpdate()
+          inventory.update()
+
         print("is_restarting_level_watch", is_restarting_level_watch, is_restarting_level_last_watch)
         print("is_restarting_level_watch", is_entering_level_watch, is_entering_level_last_watch)
         with state_lock:

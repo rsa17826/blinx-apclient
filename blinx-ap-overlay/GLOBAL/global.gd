@@ -402,32 +402,41 @@ func clearLow(v):
   return v
 # local game only data
 
-var I: Dictionary[String, Variant] = {"seq": - 1, "trash": [], "outfit": "00", "time": [], "unlocked": {
-  "sweeper": {
-    "t1": true,
-"t2": false,
-"t3": false,
-"sand": false,
-"flame": false,
-"water": false,
-  }
-  , "trash": {
-    "4d": false,
-  "4f": false,
-  "54": false,
-  }, "time": {
-  "02": false,
-  "03": false,
-  "04": false,
-  "05": false,
-  "06": false,
+var I: Dictionary = {
+  "seq": - 1,
+  "trash": [],
+  "outfit": "00",
+  "time": [],
+  "unlocked": {
+    "sweeper": {
+      "t1": true,
+      "t2": false,
+      "t3": false,
+      "sand": false,
+      "flame": false,
+      "water": false,
+    },
+    "trash": {
+      "4d": false,
+      "4f": false,
+      "54": false,
+    },
+    "time": {
+      "02": false,
+      "03": false,
+      "04": false,
+      "05": false,
+      "06": false,
+    },
+  },
 }
-}}
+
 var greyable: Array = []
 func checkFile():
-  var newText = file.read("res://inventory.json")
-  log.pp(newText)
-  if newText and newText.seq != I.seq:
+  var newI = file.read("res://inventory.json")
+  log.pp(newI)
+  if newI and newI.seq != I.seq:
+    I = newI
     log.pp(I)
     for thing in greyable:
       thing.update()
