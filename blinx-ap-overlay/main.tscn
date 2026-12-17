@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dkkrv3kqb4v1p"]
 
 [ext_resource type="Script" uid="uid://b5unqkmp5j5q4" path="res://main.gd" id="1_ig7tw"]
+[ext_resource type="Texture2D" uid="uid://bppp2yvwceday" path="res://imgs/moves/bl_icon_maxtry.png" id="2_h8e4i"]
 [ext_resource type="Texture2D" uid="uid://7o7ivhcg0e5t" path="res://imgs/outfit/00.png" id="2_ryguw"]
 [ext_resource type="Script" uid="uid://bwt53d43jvw60" path="res://listManager.gd" id="2_seu75"]
 [ext_resource type="Texture2D" uid="uid://nl5nigjmuggy" path="res://imgs/outfit/0a.png" id="3_d13ii"]
@@ -35,6 +36,10 @@
 [ext_resource type="Texture2D" uid="uid://dcrf3d8axbu6" path="res://imgs/trash/4d.png" id="28_kq58d"]
 [ext_resource type="Texture2D" uid="uid://cfaqtu4cb737e" path="res://imgs/trash/4f.png" id="29_seu75"]
 [ext_resource type="Texture2D" uid="uid://cit44r673joop" path="res://imgs/trash/54.png" id="30_htxhm"]
+[ext_resource type="Texture2D" uid="uid://wcnjl5hldju7" path="res://imgs/moves/dbjump.png" id="36_ok6jj"]
+[ext_resource type="Texture2D" uid="uid://d33qp8bssgyiy" path="res://imgs/moves/fdm.png" id="37_facbu"]
+[ext_resource type="Texture2D" uid="uid://p4okk72lt07p" path="res://imgs/moves/button.png" id="39_4lmeg"]
+[ext_resource type="Texture2D" uid="uid://bckep7v1x7wsa" path="res://imgs/moves/i_s_sweeperpack_us.png" id="40_0cp0l"]
 
 [node name="Control" type="Control" unique_id=1344980137]
 layout_mode = 3
@@ -55,6 +60,56 @@ offset_bottom = 788.0
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="HBoxContainer" unique_id=676033043]
 layout_mode = 2
+
+[node name="retryCount" type="VBoxContainer" parent="HBoxContainer/VBoxContainer2" unique_id=462403040]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/VBoxContainer2/retryCount" unique_id=1818456023]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=496761881]
+layout_mode = 2
+texture = ExtResource("2_h8e4i")
+
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=745592720]
+layout_mode = 2
+texture = ExtResource("2_h8e4i")
+
+[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=1518252640]
+layout_mode = 2
+texture = ExtResource("2_h8e4i")
+
+[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=688414067]
+layout_mode = 2
+texture = ExtResource("2_h8e4i")
+
+[node name="TextureRect5" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=125922990]
+layout_mode = 2
+texture = ExtResource("2_h8e4i")
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="HBoxContainer/VBoxContainer2/retryCount" unique_id=693216270]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1074590181]
+custom_minimum_size = Vector2(16, 32)
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1771219181]
+layout_mode = 2
+texture = ExtResource("2_h8e4i")
+
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1113452459]
+layout_mode = 2
+texture = ExtResource("2_h8e4i")
+
+[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1528667741]
+layout_mode = 2
+texture = ExtResource("2_h8e4i")
+
+[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=616214067]
+layout_mode = 2
+texture = ExtResource("2_h8e4i")
 
 [node name="trash" type="VBoxContainer" parent="HBoxContainer/VBoxContainer2" unique_id=1235921849]
 layout_mode = 2
@@ -311,6 +366,35 @@ script = ExtResource("5_0rl1p")
 group = "sweeper"
 id = "05"
 checkId = "t3"
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="HBoxContainer" unique_id=619333]
+layout_mode = 2
+
+[node name="moves" type="GridContainer" parent="HBoxContainer/VBoxContainer3" unique_id=722954283]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer3/moves" unique_id=1587996010]
+material = ExtResource("24_4k2k6")
+layout_mode = 2
+texture = ExtResource("36_ok6jj")
+
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer3/moves" unique_id=1267733469]
+material = ExtResource("24_4k2k6")
+layout_mode = 2
+texture = ExtResource("37_facbu")
+stretch_mode = 3
+
+[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer3/moves" unique_id=1795788395]
+material = ExtResource("24_4k2k6")
+layout_mode = 2
+texture = ExtResource("39_4lmeg")
+stretch_mode = 3
+
+[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer3/moves" unique_id=1457267007]
+material = ExtResource("24_4k2k6")
+layout_mode = 2
+texture = ExtResource("40_0cp0l")
+stretch_mode = 3
 
 [connection signal="gui_input" from="HBoxContainer/VBoxContainer2/trash/items/TextureRect" to="HBoxContainer/VBoxContainer2/trash" method="_on_texture_rect_gui_input" flags=18 binds= ["4d"]]
 [connection signal="gui_input" from="HBoxContainer/VBoxContainer2/trash/items/TextureRect2" to="HBoxContainer/VBoxContainer2/trash" method="_on_texture_rect_gui_input" flags=18 binds= ["4f"]]
