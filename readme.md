@@ -1,5 +1,8 @@
 works only on the file blinx the time sweeper (asia) (en,ja).xiso.iso/ntsc-j v4 - and original release not platinum hits version
 
+![.](.gitimgs/a.png)
+![.](.gitimgs/s.png)
+
 ---
 
 default.xbe hashes

@@ -582,7 +582,7 @@ class BlinxGlue:
 
       sock = gdb_rsp.connect()
       gdb_rsp.write_memory(sock, ADDR.TARGET_ADDR, ENABLE_TARGET_ADDR if self.targetUnlocked else DISABLE_TARGET_ADDR)
-      gdb_rsp.cmd_continue(sock)
+      gdb_rsp.cmd_continue(sock)r
 
     timeAvail = 0
     timeCanDrop = 0
