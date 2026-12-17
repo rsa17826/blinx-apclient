@@ -113,15 +113,19 @@ def update() -> None:
   # print("UPDATING", I["seq"])
   mem = FastMemWriter()
   try:
-    mem.write(0x009E374D, (len(I["trash"])).to_bytes(2, byteorder="little"))
-    max = read_int(ADDR.TRASH_MAX_HOLD_COUNT)
-    for i, value in enumerate([byte_value(v) for v in I["trash"][:max][::-1]], start=1):
-      mem.write(0x009E374D + i, bytes([value]))
+    if len(I["trash"]) > 0:
+      mem.write(0x009E374D, (len(I["trash"])).to_bytes(2, byteorder="little"))
+      max = read_int(ADDR.TRASH_MAX_HOLD_COUNT)
+      for i, value in enumerate([byte_value(v) for v in I["trash"][:max][::-1]], start=1):
+        mem.write(0x009E374D + i, bytes([value]))
 
-    max = read_int(ADDR.TIME_HOLDER_COUNT)
-    mem.write(0x009E373C, len(I["time"][:max]).to_bytes(2, byteorder="little"))
-    for i, value in enumerate([byte_value(v) for v in I["time"][:max]], start=0):
-      mem.write(0x009E3728 + (i * 2), bytes([value, 0x0A]))
+
+    if len(I["time"]) > 0:
+      max = read_int(ADDR.TIME_HOLDER_COUNT)
+      mem.write(0x009E373C, len(I["time"][:max]).to_bytes(2, byteorder="little"))
+      for i, value in enumerate([byte_value(v) for v in I["time"][:max]], start=0):
+        mem.write(0x009E3728 + (i * 2), bytes([value, 0x0A]))
+
 
     mem.write(0x9E3714, bytes.fromhex(I.get("outfit", "09")))
     mem.write(0x9E374C, bytes.fromhex(I.get("sweeper", "00")))

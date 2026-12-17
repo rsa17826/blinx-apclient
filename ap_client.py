@@ -79,35 +79,35 @@ from typing import final
 
 @final
 class ADDR:
-  SHOP_TRACKER_CAVE = 0x1d7c1a
-  PITCH = 0x00141fb5
-  YAW = 0x00141fb9
-  PI = 0x00141fbd
-  LEVEL_SELECT_GATE_CAVE = 0x1d7e78
-  COLLECT_TRACKER_CAVE = 0x1d7b80
-  DBJUMP_CAVE = 0x1d7caa
-  DBJUMP_FLAG = 0x1d7caa
-  TIME_CAVE = 0x1d7f34
-  DEATHLINK_CAVE = 0x1d7ffc
-  WRITE_DEATHLINK = 0x1d7ffc
+  SHOP_TRACKER_CAVE = 0x1D7C1A
+  PITCH = 0x00141FB5
+  YAW = 0x00141FB9
+  PI = 0x00141FBD
+  LEVEL_SELECT_GATE_CAVE = 0x1D7E78
+  COLLECT_TRACKER_CAVE = 0x1D7B80
+  DBJUMP_CAVE = 0x1D7CAA
+  DBJUMP_FLAG = 0x1D7CAA
+  TIME_CAVE = 0x1D7F34
+  DEATHLINK_CAVE = 0x1D7FFC
+  WRITE_DEATHLINK = 0x1D7FFC
   DETECT_DEATHLINK = 1933312
-  CUTSCENE_GATE_CAVE = 0x1d80e6
-  CRYSTAL_BLOCK_CAVE = 0x1d8118
-  RETRY_HOLDER_COUNT = 0x9e370d
-  TIME_HOLDER_COUNT = 0x9e3712
-  TRASH_MAX_HOLD_COUNT = 0x9e3712
-  TIME_UNLOCKED_FLAG = 0x1d7f34
-  TIME_CANDROP_FLAG = 0x1d8118
-  LAST_MAP_SCREEN = 0x009e70fc
-  GOLD_ADDR = 0x009e3740
-  BUTTON_ADDR = 0xafe5d
-  LEVEL_UNLOCKED_ADDR = 0x009e4780
-  LEVEL_IS_NEW_ADDR = 0x9e4764
-  LEVEL_BEST_TIME_BASE = 0x9e4758
+  CUTSCENE_GATE_CAVE = 0x1D80E6
+  CRYSTAL_BLOCK_CAVE = 0x1D8118
+  RETRY_HOLDER_COUNT = 0x9E370D
+  TIME_HOLDER_COUNT = 0x9E3712
+  TRASH_MAX_HOLD_COUNT = 0x9E3712
+  TIME_UNLOCKED_FLAG = 0x1D7F34
+  TIME_CANDROP_FLAG = 0x1D8118
+  LAST_MAP_SCREEN = 0x009E70FC
+  GOLD_ADDR = 0x009E3740
+  BUTTON_ADDR = 0xAFE5D
+  LEVEL_UNLOCKED_ADDR = 0x009E4780
+  LEVEL_IS_NEW_ADDR = 0x9E4764
+  LEVEL_BEST_TIME_BASE = 0x9E4758
   IS_RESTARTING_LEVEL_WATCH_ADDR = 0x00509728
-  IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987c
-  SELECTED_LEVEL_ID = 0x9e70f0
-  TARGET_ADDR = 0xb0e00
+  IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987C
+  SELECTED_LEVEL_ID = 0x9E70F0
+  TARGET_ADDR = 0xB0E00
 
 
 def levelNameToIndex(w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], remap: bool) -> int:
@@ -575,12 +575,13 @@ class BlinxGlue:
       sock = gdb_rsp.connect()
       gdb_rsp.write_memory(sock, ADDR.BUTTON_ADDR, ENABLE_BUTTON_ADDR if self.canUseButton else DISABLE_BUTTON_ADDR)
       gdb_rsp.cmd_continue(sock)
-    if self.mem.read(ADDR.TARGET_ADDR, 2) != ENABLE_TARGET_ADDR if self.canUseButton else DISABLE_TARGET_ADDR:
+
+    if self.mem.read(ADDR.TARGET_ADDR, 2) != ENABLE_TARGET_ADDR if self.targetUnlocked else DISABLE_TARGET_ADDR:
       # NOTE xemu is caching instructions so a normal mem.write doesn't work, this forces it to reload the instructions correctly
       import gdb_rsp
 
       sock = gdb_rsp.connect()
-      gdb_rsp.write_memory(sock, ADDR.TARGET_ADDR, ENABLE_TARGET_ADDR if self.canUseButton else DISABLE_TARGET_ADDR)
+      gdb_rsp.write_memory(sock, ADDR.TARGET_ADDR, ENABLE_TARGET_ADDR if self.targetUnlocked else DISABLE_TARGET_ADDR)
       gdb_rsp.cmd_continue(sock)
 
     timeAvail = 0
