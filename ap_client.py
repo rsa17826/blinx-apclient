@@ -545,6 +545,7 @@ class BlinxGlue:
     self.retryHolderCount = 0
     self.timeHolderCount = 0
     self.moveDbjump = 0
+    self.targetUnlocked = 0
     self.moreTrash = False
     self.lastDeathVal = 999
     self.mem: FastMemWriter = None
@@ -555,6 +556,7 @@ class BlinxGlue:
     self.shop_seen = None
     self.last_game_warning = 0.0
     client.on_new_item.append(self.new_item)
+    client.on_received_items.append(self.resyncStats)
     client.on_death_link.append(self.death_link)
 
   def resyncStats(self):
@@ -636,14 +638,23 @@ class BlinxGlue:
 
         case "move:button":
           self.canUseButton = True
+          inventory.buttonUnlocked = True
           return
 
         case "move:fdm":
           start_mouse_hook_fast.fdm = True
+          inventory.fdmUnlocked = True
           return
 
         case "move:dbjump":
           self.moveDbjump = 1
+          inventory.dbjumpUnlocked = True
+          return
+
+        case "move:target":
+          self.targetUnlocked = 1
+          inventory.targetUnlocked = True
+          ap_error("TODO - make move target work!!!")
           return
 
         case "sweeper:flame":
@@ -713,9 +724,6 @@ class BlinxGlue:
 
     except Exception as e:
       ap_error(f"ERROR RECEIVING ITEM {e}")
-
-    finally:
-      self.resyncStats()
 
 
   def death_link(self, source, cause):

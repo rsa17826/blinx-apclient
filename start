@@ -8,7 +8,7 @@ mapfile -t names < <(
     print name
   }' ./vars.bash
 )
-files=(./ap_client.py ./start-mouse_hook_fast.py)
+files=(./ap_client.py ./start-mouse_hook_fast.py ./inventory.py)
 for file in "${files[@]}"; do
   block=$(mktemp)
   output=$(mktemp)

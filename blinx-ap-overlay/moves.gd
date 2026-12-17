@@ -5,6 +5,7 @@ func _init() -> void:
   global.greyable.append(self)
 
 func update():
+  log.pp("zzzzzzzzzz")
   var i = 0
   for node in get_tree().get_nodes_in_group("retry"):
     i += 1
@@ -13,6 +14,7 @@ func update():
   for node in get_tree().get_nodes_in_group("time"):
     i += 1
     log.pp(i,global.I.timeHolder)
+    node.use_parent_material = i <= global.I.timeHolder
     node.visible = i <= global.I.timeHolder
   %fdm.use_parent_material = global.I.fdm
   %dbjump.use_parent_material = global.I.dbjump

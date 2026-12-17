@@ -13,7 +13,7 @@ extends Node
 func _ready() -> void:
   if Engine.is_editor_hint(): return
   checkFile()
-  get_tree().create_timer(5).timeout.connect(checkFile)
+  get_tree().create_timer(1).timeout.connect(checkFile)
   # InputMap.load_from_project_settings()
   # localReady()
 
@@ -232,11 +232,13 @@ class file:
       return JSON.parse_string(default) if asjson else default
       # return null if asjson else default
     if asjson:
-      if JSON.parse_string(f.get_as_text()) != null:
-        return JSON.parse_string(f.get_as_text())
+      var jt = JSON.parse_string(f.get_as_text())
+      if jt != null:
+        return jt
       else:
-        if JSON.parse_string(default) != null:
-          return JSON.parse_string(default)
+        jt = JSON.parse_string(default)
+        if jt != null:
+          return jt
         else: return default
     else:
       return f.get_as_text()
@@ -437,15 +439,18 @@ const defaultI = {
     },
   },
 }
-var I: Dictionary = defaultI
+var I: Dictionary = defaultI.duplicate(true)
 
 var greyable: Array = []
 func checkFile():
-  var newI: Dictionary = file.read("res://inventory.json")
+  var newI: Dictionary = file.read("res://inventory.json", true, "{}")
   log.pp(newI)
   if newI and newI.seq != I.seq:
     I.merge(defaultI, true)
     I.merge(newI, true)
+    if I.seq > 10000:
+      I.seq -= 9998
     log.pp(I)
     for thing in greyable:
       thing.update()
+  get_tree().create_timer(5).timeout.connect(checkFile)

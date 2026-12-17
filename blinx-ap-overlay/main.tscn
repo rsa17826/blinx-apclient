@@ -124,33 +124,38 @@ layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
 [node name="timeHolderCount" type="VBoxContainer" parent="HBoxContainer/VBoxContainer2" unique_id=403309313]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 68.155)
 layout_mode = 2
 
 [node name="HBoxContainer3" type="HBoxContainer" parent="HBoxContainer/VBoxContainer2/timeHolderCount" unique_id=677968654]
 layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=134092799 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=1947483339 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=2038090379 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=278334036 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="TextureRect5" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=1261441592 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
@@ -159,26 +164,31 @@ texture = ExtResource("3_4lmeg")
 layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=1623629050 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=557042073 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=1660240075 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=871120785 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="TextureRect5" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=960190652 groups=["time"]]
+visible = false
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
