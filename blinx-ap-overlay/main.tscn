@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dkkrv3kqb4v1p"]
 
 [ext_resource type="Script" uid="uid://b5unqkmp5j5q4" path="res://main.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://dnyfe4bfw7kol" path="res://moves.gd" id="2_0cp0l"]
 [ext_resource type="Texture2D" uid="uid://bppp2yvwceday" path="res://imgs/moves/bl_icon_maxtry.png" id="2_h8e4i"]
 [ext_resource type="Texture2D" uid="uid://7o7ivhcg0e5t" path="res://imgs/outfit/00.png" id="2_ryguw"]
 [ext_resource type="Script" uid="uid://bwt53d43jvw60" path="res://listManager.gd" id="2_seu75"]
@@ -61,6 +62,7 @@ offset_bottom = 788.0
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="HBoxContainer" unique_id=676033043]
 layout_mode = 2
+script = ExtResource("2_0cp0l")
 
 [node name="retryCount" type="VBoxContainer" parent="HBoxContainer/VBoxContainer2" unique_id=462403040]
 custom_minimum_size = Vector2(0, 60)
@@ -69,23 +71,28 @@ layout_mode = 2
 [node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/VBoxContainer2/retryCount" unique_id=1818456023]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=496761881]
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=496761881 groups=["retry"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
-[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=745592720]
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=745592720 groups=["retry"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
-[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=1518252640]
+[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=1518252640 groups=["retry"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
-[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=688414067]
+[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=688414067 groups=["retry"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
-[node name="TextureRect5" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=125922990]
+[node name="TextureRect5" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer" unique_id=125922990 groups=["retry"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
@@ -96,19 +103,23 @@ layout_mode = 2
 custom_minimum_size = Vector2(16, 32)
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1771219181]
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1771219181 groups=["retry"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
-[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1113452459]
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1113452459 groups=["retry"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
-[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1528667741]
+[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=1528667741 groups=["retry"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
-[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=616214067]
+[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/retryCount/HBoxContainer2" unique_id=616214067 groups=["retry"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("2_h8e4i")
 
@@ -119,46 +130,56 @@ layout_mode = 2
 [node name="HBoxContainer3" type="HBoxContainer" parent="HBoxContainer/VBoxContainer2/timeHolderCount" unique_id=677968654]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=134092799]
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=134092799 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
-[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=1947483339]
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=1947483339 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
-[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=2038090379]
+[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=2038090379 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
-[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=278334036]
+[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=278334036 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
-[node name="TextureRect5" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=1261441592]
+[node name="TextureRect5" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer3" unique_id=1261441592 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
 [node name="HBoxContainer4" type="HBoxContainer" parent="HBoxContainer/VBoxContainer2/timeHolderCount" unique_id=412625757]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=1623629050]
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=1623629050 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
-[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=557042073]
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=557042073 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
-[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=1660240075]
+[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=1660240075 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
-[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=871120785]
+[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=871120785 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
-[node name="TextureRect5" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=960190652]
+[node name="TextureRect5" type="TextureRect" parent="HBoxContainer/VBoxContainer2/timeHolderCount/HBoxContainer4" unique_id=960190652 groups=["time"]]
+material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("3_4lmeg")
 
@@ -167,24 +188,35 @@ custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 columns = 3
 
-[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=1587996010]
+[node name="dbjump" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=1587996010]
+unique_name_in_owner = true
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("5_4lmeg")
 
-[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=736825164]
+[node name="fdm" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=736825164]
+unique_name_in_owner = true
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("37_facbu")
 stretch_mode = 3
 
-[node name="TextureRect3" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=209693877]
+[node name="button" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=209693877]
+unique_name_in_owner = true
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("6_d2t1y")
 stretch_mode = 3
 
-[node name="TextureRect4" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=829375700]
+[node name="target" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=1499036707]
+unique_name_in_owner = true
+material = ExtResource("24_4k2k6")
+layout_mode = 2
+texture = ExtResource("6_d2t1y")
+stretch_mode = 3
+
+[node name="moretrash" type="TextureRect" parent="HBoxContainer/VBoxContainer2/moves" unique_id=829375700]
+unique_name_in_owner = true
 material = ExtResource("24_4k2k6")
 layout_mode = 2
 texture = ExtResource("7_gngh3")

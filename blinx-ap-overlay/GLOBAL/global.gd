@@ -402,8 +402,15 @@ func clearLow(v):
   return v
 # local game only data
 
-var I: Dictionary = {
+const defaultI = {
   "seq": - 1,
+  "retryHolder": 2,
+  "timeHolder": 2,
+  "fdm": false,
+  "dbjump": false,
+  "target": false,
+  "button": false,
+  "moretrash": false,
   "trash": [],
   "outfit": "00",
   "time": [],
@@ -430,13 +437,15 @@ var I: Dictionary = {
     },
   },
 }
+var I: Dictionary = defaultI
 
 var greyable: Array = []
 func checkFile():
-  var newI = file.read("res://inventory.json")
+  var newI: Dictionary = file.read("res://inventory.json")
   log.pp(newI)
   if newI and newI.seq != I.seq:
-    I = newI
+    I.merge(defaultI, true)
+    I.merge(newI, true)
     log.pp(I)
     for thing in greyable:
       thing.update()

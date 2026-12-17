@@ -22,6 +22,12 @@ func _on_texture_rect_gui_input(event: InputEvent, node: TextureRect, extra_arg_
       update()
 
 func update():
+  if key == "time":
+    maxLen = global.I.timeHolder
+  elif key == "trash":
+    maxLen = 10 if global.I.moretrash else 5
+  else:
+    log.err("adsadssad bad key", key)
   global.I[key] = list
   global.I.seq += 1
   global.file.write("./inventory.json", global.I)
