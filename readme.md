@@ -27,5 +27,5 @@ default.xbe hashes
 - each time holder
 - each retry holder
 - ability to press buttons
-- ability to hit targets - TODO
+- ability to hit targets
 - each shop entrance - TODO
