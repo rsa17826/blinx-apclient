@@ -32,3 +32,12 @@ default.xbe hashes
 - ability to press buttons
 - ability to hit targets
 - each shop entrance - TODO
+
+## setup and running
+- requires the input manager server to be started to lock the mouse - https://github.com/rsa17826/input-manager
+- requires xemu installed
+- run ./xemu to start xemu with the required flags
+- open the iso in xemu
+- run ./patch
+- run ./start server-ip ap-name
+- create a new save and exit level 1-1

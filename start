@@ -67,4 +67,4 @@ if test -n "${2-}"; then
   exit 0
 fi
 
-exec python start-mouse_hook_fast.py $PITCH $YAW
+exec ./start-mouse_hook_fast.py $PITCH $YAW
