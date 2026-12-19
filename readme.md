@@ -41,7 +41,13 @@ default.xbe hashes
 - run ./patch
 - run ./start server-ip ap-name
 - create a new save and exit level 1-1
+- WARNING: DO NOT use an old save or it will send out many unearned checks so make sure to select the correct slot - if unsure what slot is what run `./start` with no server
+  - if in more than 3 games at a single time creating a new save every time should not cause any issues
 - click the trash, or time controls if enabled, on the tracker when unlocked to add them to the inventory reloaded every level entrance - restart level to apply changes
 - rclick/dbclick a trash/time control from the inventory to remove it - restart level to apply changes
 - click an unlocked sweeper to equip it - restart level to apply changes
 - click an outfit to equip it - NOTE only takes affect when exiting and entering a level, restarting doesn't work for this change like it does for the rest
+
+## spweed
+- all cutscenes are skipped
+- tutorial popups don't lock the player inplace
