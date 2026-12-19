@@ -79,35 +79,35 @@ from typing import final
 
 @final
 class ADDR:
-  SHOP_TRACKER_CAVE = 0X1D7C1A
-  PITCH = 0X00141FB5
-  YAW = 0X00141FB9
-  PI = 0X00141FBD
-  LEVEL_SELECT_GATE_CAVE = 0X1D7E78
-  COLLECT_TRACKER_CAVE = 0X1D7B80
-  DBJUMP_CAVE = 0X1D7CAA
-  DBJUMP_FLAG = 0X1D7CAA
-  TIME_CAVE = 0X1D7F34
-  DEATHLINK_CAVE = 0X1D7FFC
-  WRITE_DEATHLINK = 0X1D7FFC
+  SHOP_TRACKER_CAVE = 0x1D7C1A
+  PITCH = 0x00141FB5
+  YAW = 0x00141FB9
+  PI = 0x00141FBD
+  LEVEL_SELECT_GATE_CAVE = 0x1D7E78
+  COLLECT_TRACKER_CAVE = 0x1D7B80
+  DBJUMP_CAVE = 0x1D7CAA
+  DBJUMP_FLAG = 0x1D7CAA
+  TIME_CAVE = 0x1D7F34
+  DEATHLINK_CAVE = 0x1D7FFC
+  WRITE_DEATHLINK = 0x1D7FFC
   DETECT_DEATHLINK = 1933312
-  CUTSCENE_GATE_CAVE = 0X1D80E6
-  CRYSTAL_BLOCK_CAVE = 0X1D8118
-  RETRY_HOLDER_COUNT = 0X9E370D
-  TIME_HOLDER_COUNT = 0X9E3712
-  TRASH_MAX_HOLD_COUNT = 0X9E3712
-  TIME_UNLOCKED_FLAG = 0X1D7F34
-  TIME_CANDROP_FLAG = 0X1D8118
-  LAST_MAP_SCREEN = 0X009E70FC
-  GOLD_ADDR = 0X009E3740
-  BUTTON_ADDR = 0XAFE5D
-  LEVEL_UNLOCKED_ADDR = 0X009E4780
-  LEVEL_IS_NEW_ADDR = 0X9E4764
-  LEVEL_BEST_TIME_BASE = 0X9E4758
-  IS_RESTARTING_LEVEL_WATCH_ADDR = 0X00509728
-  IS_ENTERING_LEVEL_WATCH_ADDR = 0X0050987C
-  SELECTED_LEVEL_ID = 0X9E70F0
-  TARGET_ADDR = 0XB0E00
+  CUTSCENE_GATE_CAVE = 0x1D80E6
+  CRYSTAL_BLOCK_CAVE = 0x1D8118
+  RETRY_HOLDER_COUNT = 0x9E370D
+  TIME_HOLDER_COUNT = 0x9E3712
+  TRASH_MAX_HOLD_COUNT = 0x9E3712
+  TIME_UNLOCKED_FLAG = 0x1D7F34
+  TIME_CANDROP_FLAG = 0x1D8118
+  LAST_MAP_SCREEN = 0x009E70FC
+  GOLD_ADDR = 0x009E3740
+  BUTTON_ADDR = 0xAFE5D
+  LEVEL_UNLOCKED_ADDR = 0x009E4780
+  LEVEL_IS_NEW_ADDR = 0x9E4764
+  LEVEL_BEST_TIME_BASE = 0x9E4758
+  IS_RESTARTING_LEVEL_WATCH_ADDR = 0x00509728
+  IS_ENTERING_LEVEL_WATCH_ADDR = 0x0050987C
+  SELECTED_LEVEL_ID = 0x9E70F0
+  TARGET_ADDR = 0xB0E00
 
 
 def levelNameToIndex(w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], remap: bool) -> int:
@@ -567,6 +567,7 @@ class BlinxGlue:
     levels: set[int] = self.unlocked_levels()
     self.mem.write(ADDR.RETRY_HOLDER_COUNT, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.TIME_HOLDER_COUNT, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
+    print(self.timeHolderCount, "self.timeHolderCount", self.mem.read(ADDR.TIME_HOLDER_COUNT, 1))
     self.mem.write(ADDR.TRASH_MAX_HOLD_COUNT, (10 if self.moreTrash else 5).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.DBJUMP_FLAG, (self.moveDbjump).to_bytes(2, byteorder="little"))
     c1 = self.mem.read(ADDR.BUTTON_ADDR, 2) != (ENABLE_BUTTON_ADDR if self.canUseButton else DISABLE_BUTTON_ADDR)
@@ -728,6 +729,7 @@ class BlinxGlue:
           return
 
 
+      print(self.timeHolderCount, "self.timeHolderCount")
       if LEVEL_ITEM_RE.search(name):
         return
 
@@ -736,6 +738,7 @@ class BlinxGlue:
     except Exception as e:
       ap_error(f"ERROR RECEIVING ITEM {e}")
 
+    print(self.timeHolderCount, "self.timeHolderCount")
 
   def death_link(self, source, cause):
     ap_log(f"DeathLink from {source} received {cause}")
