@@ -36,6 +36,7 @@ default.xbe hashes
 ## setup and running
 - requires the input manager server to be started to lock the mouse - https://github.com/rsa17826/input-manager
 - requires xemu installed
+- the tracker requires godot installed as name `godot-newest` - version is 4.8.beta2.official.cafc17a19 but many recent ones should work
 - run ./xemu to start xemu with the required flags
 - open the iso in xemu
 - run ./patch
