@@ -24,7 +24,11 @@ class ADDR:
   CRYSTAL_BLOCK_CAVE = 0x1D8118
   RETRY_HOLDER_COUNT = 0x9E370D
   TIME_HOLDER_COUNT = 0x9E3712
-  TRASH_MAX_HOLD_COUNT = 0x9E3712
+  TIME_CONTROL_COUNT = 0x009E373C
+  TIME_CONTROL_ARR_START = 0x009E3728
+  OUTFIT = 0x9E3714
+  SWEEPER = 0x9E374C
+  TRASH_MAX_HOLD_COUNT = 0x009E374D
   TIME_UNLOCKED_FLAG = 0x1D7F34
   TIME_CANDROP_FLAG = 0x1D8118
   LAST_MAP_SCREEN = 0x009E70FC
@@ -85,11 +89,23 @@ def reload():
 
 import json
 
-I = {}
-if os.path.isfile("./blinx-ap-overlay/inventory.json"):
-  with open("./blinx-ap-overlay/inventory.json", "r") as f:
-    I = json.load(f)
-    I["seq"] = I.get("seq", 1)
+I = {"seq": -1, "unlocked": None}
+with open("./blinx-ap-overlay/inventory.json", "w") as f:
+  json.dump(I, f)
+
+# if os.path.isfile("./blinx-ap-overlay/inventory.json"):
+#   with open("./blinx-ap-overlay/inventory.json", "r") as f:
+#     print(f.read(), "zzzzzzzzzz")
+#     try:
+#       I = json.load(f)
+
+#     except:
+#       I = {"seq": -1, "unlocked": None}
+#       with open("./blinx-ap-overlay/inventory.json", "w") as f:
+#         json.dump(I, f)
+
+
+#     I["seq"] = I.get("seq", 1)
 
 
 def byte_value(value):
@@ -117,19 +133,20 @@ def update() -> None:
     if True not in TRASH_UNLOCKED.values():
       max = 0
 
-    mem.write(0x009E374D, (len(I["trash"][:max])).to_bytes(2, byteorder="little"))
+    print(I["trash"][:max], 'asdasasdadsadssdtrash')
+    mem.write(ADDR.TRASH_MAX_HOLD_COUNT, (len(I["trash"][:max])).to_bytes(2, byteorder="little"))
     for i, value in enumerate([byte_value(v) for v in I["trash"][:max][::-1]], start=1):
-      mem.write(0x009E374D + i, bytes([value]))
+      mem.write(ADDR.TRASH_MAX_HOLD_COUNT + i, bytes([value]))
 
     if len(I["time"]) > 0:
       max = read_int(ADDR.TIME_HOLDER_COUNT)
-      mem.write(0x009E373C, len(I["time"][:max]).to_bytes(2, byteorder="little"))
+      mem.write(ADDR.TIME_CONTROL_COUNT, len(I["time"][:max]).to_bytes(2, byteorder="little"))
       for i, value in enumerate([byte_value(v) for v in I["time"][:max]], start=0):
-        mem.write(0x009E3728 + (i * 2), bytes([value, 0x0A]))
+        mem.write(ADDR.TIME_CONTROL_ARR_START + (i * 2), bytes([value, 0x0A]))
 
 
-    mem.write(0x9E3714, bytes.fromhex(I.get("outfit", "09")))
-    mem.write(0x9E374C, bytes.fromhex(I.get("sweeper", "00")))
+    mem.write(ADDR.OUTFIT, bytes.fromhex(I.get("outfit", "09")))
+    mem.write(ADDR.SWEEPER, bytes.fromhex(I.get("sweeper", "00")))
 
   except Exception as e:
     print(e)
@@ -143,6 +160,9 @@ def update() -> None:
 
 def checkUpdate():
   global I
+  if not os.path.isfile("./blinx-ap-overlay/inventory.json"):
+    return False
+
   with open("./blinx-ap-overlay/inventory.json", "r") as f:
     newI = json.load(f)
     unlocks = {"trash": TRASH_UNLOCKED, "sweeper": SWEEPER_UNLOCKED, "time": TIME_UNLOCKED}

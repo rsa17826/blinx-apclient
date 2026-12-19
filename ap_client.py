@@ -95,7 +95,11 @@ class ADDR:
   CRYSTAL_BLOCK_CAVE = 0x1D8118
   RETRY_HOLDER_COUNT = 0x9E370D
   TIME_HOLDER_COUNT = 0x9E3712
-  TRASH_MAX_HOLD_COUNT = 0x9E3712
+  TIME_CONTROL_COUNT = 0x009E373C
+  TIME_CONTROL_ARR_START = 0x009E3728
+  OUTFIT = 0x9E3714
+  SWEEPER = 0x9E374C
+  TRASH_MAX_HOLD_COUNT = 0x009E374D
   TIME_UNLOCKED_FLAG = 0x1D7F34
   TIME_CANDROP_FLAG = 0x1D8118
   LAST_MAP_SCREEN = 0x009E70FC
@@ -162,6 +166,9 @@ class State(TypedDict):
 
 
 def load_state(path: str) -> State:
+  with open("./blinx-ap-overlay/inventory.json", "w") as f:
+    print(f.write("{}"), "aaaaaa")
+
   if not os.path.exists(path):
     return {"seed": None, "last_received_item": 0, "sent_bits": [], "use_wss": True}
 
