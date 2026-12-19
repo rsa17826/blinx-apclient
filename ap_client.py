@@ -567,8 +567,12 @@ class BlinxGlue:
     self.shop_seen = None
     self.last_game_warning = 0.0
     client.on_new_item.append(self.new_item)
+    client.on_connected.append(self.readOpts)
     client.on_received_items.append(self.resyncStats)
     client.on_death_link.append(self.death_link)
+
+  def readOpts(self):
+    inventory.allowSettingTimeControls = self.client.slot_data["specific_time_controls"]
 
   def resyncStats(self):
     levels: set[int] = self.unlocked_levels()
@@ -1021,7 +1025,6 @@ import inventory
 
 
 async def main_async(args: argparse.Namespace):
-
   start_mouse_hook_fast.clientConnected = True
   start_mouse_hook_fast.fdm = False
   host, port = parse_server(cast(str, args.server))

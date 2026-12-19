@@ -68,6 +68,7 @@ fdmUnlocked = False
 dbjumpUnlocked = False
 targetUnlocked = False
 buttonUnlocked = False
+allowSettingTimeControls = False
 
 
 def reload():
@@ -133,12 +134,12 @@ def update() -> None:
     if True not in TRASH_UNLOCKED.values():
       max = 0
 
-    print(I["trash"][:max], 'asdasasdadsadssdtrash')
+    print(I["trash"][:max], max, I, 'asdasasdadsadssdtrash')
     mem.write(ADDR.TRASH_MAX_HOLD_COUNT, (len(I["trash"][:max])).to_bytes(2, byteorder="little"))
     for i, value in enumerate([byte_value(v) for v in I["trash"][:max][::-1]], start=1):
       mem.write(ADDR.TRASH_MAX_HOLD_COUNT + i, bytes([value]))
 
-    if len(I["time"]) > 0:
+    if len(I["time"]) > 0 and allowSettingTimeControls:
       max = read_int(ADDR.TIME_HOLDER_COUNT)
       mem.write(ADDR.TIME_CONTROL_COUNT, len(I["time"][:max]).to_bytes(2, byteorder="little"))
       for i, value in enumerate([byte_value(v) for v in I["time"][:max]], start=0):

@@ -11,3 +11,5 @@ lock shops that shouldn't be accessible
 make cat medal only count after collection, while on ground for 3s and abort if state is dead
 
 make tracker reload lists from inventory.json on startup
+
+remove the staring benches

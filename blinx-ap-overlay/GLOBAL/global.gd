@@ -444,7 +444,7 @@ var I: Dictionary = defaultI.duplicate(true)
 var greyable: Array = []
 func checkFile():
   var newI: Dictionary = file.read("res://inventory.json", true, "{}")
-  log.pp(newI)
+  # log.pp(newI)
   if newI and newI.seq != I.seq:
     I.merge(defaultI, true)
     I.merge(newI, true)
