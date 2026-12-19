@@ -576,10 +576,10 @@ class BlinxGlue:
       import gdb_rsp
 
       sock = gdb_rsp.connect()
-      if True or c1:
+      if c1:
         gdb_rsp.write_memory(sock, ADDR.BUTTON_ADDR, ENABLE_BUTTON_ADDR if self.canUseButton else DISABLE_BUTTON_ADDR)
 
-      if True or c2:
+      if c2:
         gdb_rsp.write_memory(sock, ADDR.TARGET_ADDR, ENABLE_TARGET_ADDR if self.targetUnlocked else DISABLE_TARGET_ADDR)
 
       gdb_rsp.cmd_continue(sock)
