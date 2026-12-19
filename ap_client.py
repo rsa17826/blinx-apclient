@@ -562,6 +562,7 @@ class BlinxGlue:
     self.mem: FastMemWriter = None
     self.sent_playing = False
     self.announced_levels = set()
+    self.infinite_gold: bool = True
     self.warned_bits = set()
     self.warned_names = set()
     self.shop_seen = None
@@ -573,6 +574,7 @@ class BlinxGlue:
 
   def readOpts(self):
     inventory.allowSettingTimeControls = self.client.slot_data["specific_time_controls"]
+    self.infinite_gold = self.client.slot_data["infinite_gold"]
 
   def resyncStats(self):
     levels: set[int] = self.unlocked_levels()
@@ -623,8 +625,9 @@ class BlinxGlue:
     inventory.reload()
     self.mem.write(ADDR.TIME_CANDROP_FLAG, timeCanDrop.to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.TIME_UNLOCKED_FLAG, timeAvail.to_bytes(2, byteorder="little"))
-    # ANCHOR
-    self.mem.write_float(ADDR.GOLD_ADDR, (99999))
+    if self.infinite_gold:
+      self.mem.write_float(ADDR.GOLD_ADDR, (99999))
+
     # Nothing is unlocked (1-1 included) until the level items arrive.
     self.mem.write(self.mask_addr, bytes(8))
     # unlock all levels
