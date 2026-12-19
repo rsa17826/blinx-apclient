@@ -113,12 +113,13 @@ def update() -> None:
   # print("UPDATING", I["seq"])
   mem = FastMemWriter()
   try:
-    if len(I["trash"]) > 0:
-      mem.write(0x009E374D, (len(I["trash"])).to_bytes(2, byteorder="little"))
-      max = read_int(ADDR.TRASH_MAX_HOLD_COUNT)
-      for i, value in enumerate([byte_value(v) for v in I["trash"][:max][::-1]], start=1):
-        mem.write(0x009E374D + i, bytes([value]))
+    max = read_int(ADDR.TRASH_MAX_HOLD_COUNT)
+    if True not in TRASH_UNLOCKED.values():
+      max = 0
 
+    mem.write(0x009E374D, (len(I["trash"][:max])).to_bytes(2, byteorder="little"))
+    for i, value in enumerate([byte_value(v) for v in I["trash"][:max][::-1]], start=1):
+      mem.write(0x009E374D + i, bytes([value]))
 
     if len(I["time"]) > 0:
       max = read_int(ADDR.TIME_HOLDER_COUNT)
