@@ -52,3 +52,5 @@ default.xbe hashes
 ## spweed
 - all cutscenes are skipped
 - tutorial popups don't lock the player inplace
+
+apworld: https://github.com/rsa17826/blinx-apworld/
