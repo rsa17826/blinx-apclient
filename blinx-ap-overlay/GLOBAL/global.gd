@@ -443,7 +443,7 @@ var I: Dictionary = defaultI.duplicate(true)
 
 var greyable: Array = []
 func checkFile():
-  var newI: Dictionary = file.read("res://inventory.json", true, "{}")
+  var newI: Dictionary = file.read("res://inventory.json", true, JSON.stringify(defaultI))
   # log.pp(newI)
   if newI and newI.seq != I.seq:
     I.merge(defaultI, true)

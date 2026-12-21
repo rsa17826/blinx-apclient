@@ -166,9 +166,6 @@ class State(TypedDict):
 
 
 def load_state(path: str) -> State:
-  with open("./blinx-ap-overlay/inventory.json", "w") as f:
-    print(f.write("{}"), "aaaaaa")
-
   if not os.path.exists(path):
     return {"seed": None, "last_received_item": 0, "sent_bits": [], "use_wss": True}
 
