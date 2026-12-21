@@ -28,8 +28,8 @@ class ADDR:
   TIME_CONTROL_ARR_START = 0x009E3728
   OUTFIT = 0x9E3714
   SWEEPER = 0x9E374C
-  TRASH_HOLD_COUNT = 0x9E3743
-  TRASH_MAX_HOLD_COUNT = 0x9E3743
+  TRASH_HOLD_COUNT = 0x009E374D
+  TRASH_MAX_HOLD_COUNT = 0x009E3710
   TIME_UNLOCKED_FLAG = 0x1D7F34
   TIME_CANDROP_FLAG = 0x1D8118
   LAST_MAP_SCREEN = 0x009E70FC
@@ -131,7 +131,7 @@ def update() -> None:
   # print("UPDATING", I["seq"])
   mem = FastMemWriter()
   try:
-    max = 10
+    max = read_int(ADDR.TRASH_MAX_HOLD_COUNT)
     if True not in TRASH_UNLOCKED.values():
       max = 0
 
