@@ -357,7 +357,7 @@ class ArchipelagoClient:
     self.slot_info = packet["slot_info"]
     self.players = packet["players"]
     self.slot_data = packet.get("slot_data") or {}
-    print(self.slot_data)
+    # print(self.slot_data)
     for callback in self.on_connected:
       callback()
 
@@ -572,6 +572,7 @@ class BlinxGlue:
   def readOpts(self):
     inventory.allowSettingTimeControls = self.client.slot_data["specific_time_controls"]
     self.infinite_gold = self.client.slot_data["infinite_gold"]
+    self.resyncStats()
 
   def resyncStats(self):
     levels: set[int] = self.unlocked_levels()
@@ -630,6 +631,7 @@ class BlinxGlue:
     # unlock all levels
     for id in range(0, 35):
       addr = ADDR.LEVEL_UNLOCKED_ADDR + id * 0x2C
+      print(addr)
       self.mem.write(addr, (1).to_bytes(2, byteorder="little"))
 
     # mark levels as new if the level is really unlocked
