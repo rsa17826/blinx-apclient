@@ -99,7 +99,8 @@ class ADDR:
   TIME_CONTROL_ARR_START = 0x009E3728
   OUTFIT = 0x9E3714
   SWEEPER = 0x9E374C
-  TRASH_MAX_HOLD_COUNT = 0x009E374D
+  TRASH_HOLD_COUNT = 0x9E3743
+  TRASH_MAX_HOLD_COUNT = 0x9E3743
   TIME_UNLOCKED_FLAG = 0x1D7F34
   TIME_CANDROP_FLAG = 0x1D8118
   LAST_MAP_SCREEN = 0x009E70FC
@@ -556,7 +557,7 @@ class BlinxGlue:
     self.targetUnlocked = 0
     self.moreTrash = False
     self.lastDeathVal = 999
-    self.mem: FastMemWriter = None
+    self.mem: FastMemWriter | None = None
     self.sent_playing = False
     self.announced_levels = set()
     self.infinite_gold: bool = True
@@ -575,6 +576,10 @@ class BlinxGlue:
     self.resyncStats()
 
   def resyncStats(self):
+    self.ensure_game()
+    if not self.mem:
+      return
+
     levels: set[int] = self.unlocked_levels()
     self.mem.write(ADDR.RETRY_HOLDER_COUNT, (3 + self.retryHolderCount).to_bytes(2, byteorder="little"))
     self.mem.write(ADDR.TIME_HOLDER_COUNT, (3 + self.timeHolderCount).to_bytes(2, byteorder="little"))
@@ -642,6 +647,10 @@ class BlinxGlue:
     inventory.checkUpdate()
 
   def new_item(self, index, name, item):
+    self.ensure_game()
+    if not self.mem:
+      return
+
     try:
       if name in ("level:2-shop", "level:3-shop", "level:4-shop", "level:5-shop", "level:6-shop", "level:7-shop", "level:8-shop"):
         inventory.TRASH_UNLOCKED["4d"] = True
@@ -754,6 +763,10 @@ class BlinxGlue:
     print(self.timeHolderCount, "self.timeHolderCount")
 
   def death_link(self, source, cause):
+    self.ensure_game()
+    if not self.mem:
+      return
+
     ap_log(f"DeathLink from {source} received {cause}")
     self.mem.write(self.write_deathlink, b"01")
 
@@ -768,11 +781,19 @@ class BlinxGlue:
     return levels
 
   def markLevelNew(self, w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], new: Literal[1] | Literal[0]) -> None:
+    self.ensure_game()
+    if not self.mem:
+      return
+
     id = levelNameToIndex(w, l, remap=True)
     addr = ADDR.LEVEL_IS_NEW_ADDR + id * 0x2C
     self.mem.write(addr, new.to_bytes(2, byteorder="little"))
 
   def lockLevel(self, w: Literal[1] | Literal[2] | Literal[3] | Literal[4] | Literal[5] | Literal[6] | Literal[7] | Literal[8], l: Literal[1] | Literal[2] | Literal[3] | Literal[4], locked: Literal[1] | Literal[0]) -> None:
+    self.ensure_game()
+    if not self.mem:
+      return
+
     id = levelNameToIndex(w, l, remap=True)
     addr = ADDR.LEVEL_UNLOCKED_ADDR + id * 0x2C
     self.mem.write(addr, locked.to_bytes(2, byteorder="little"))
@@ -805,6 +826,10 @@ class BlinxGlue:
 
 
   def hook_target(self, addr, opcode):
+    self.ensure_game()
+    if not self.mem:
+      return
+
     b = self.mem.read(addr, 5)
     if b[0] != opcode:
       return None
@@ -839,6 +864,10 @@ class BlinxGlue:
       return
 
     try:
+      self.ensure_game()
+      if not self.mem:
+        return
+
       current_mask = int.from_bytes(self.mem.read(self.mask_addr, 8), "little")
       collected = self.mem.read(self.collect_addr, COLLECT_ARRAY_BYTES)
       shop_header = self.mem.read(self.shop_addr, 4 + SHOP_RING_WORDS * 2)
