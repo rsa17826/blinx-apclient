@@ -54,7 +54,9 @@ COLLECT_ARRAY_BYTES = 24
 ENABLE_BUTTON_ADDR = bytes.fromhex("752c")
 DISABLE_BUTTON_ADDR = bytes.fromhex("eb2c")
 ENABLE_TARGET_ADDR = bytes.fromhex("568b74")
-DISABLE_TARGET_ADDR = bytes.fromhex("33c0c3")
+# DISABLE_TARGET_ADDR = bytes.fromhex("33c0c3")
+# TODO find real target, this is door
+DISABLE_TARGET_ADDR = bytes.fromhex("568b74")
 
 # Fastest-time records: one 0x2c-byte record per level id, the first dword is the fastest
 # time (0 = not beaten). Level id 36 is "9-1".
