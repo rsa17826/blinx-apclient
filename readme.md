@@ -30,7 +30,7 @@ default.xbe hashes
 - each time holder
 - each retry holder
 - ability to press buttons
-- ability to hit targets
+- ability to hit targets - TODO
 - each shop entrance - TODO
 
 ## setup and running

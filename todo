@@ -13,3 +13,5 @@ make cat medal only count after collection, while on ground for 3s and abort if 
 make tracker reload lists from inventory.json on startup
 
 remove the staring benches
+
+blocking targets didn't work, that blocked all doors or all monster doors or some doors
